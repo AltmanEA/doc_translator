@@ -1,0 +1,60 @@
+string (строка) A basic data type representing text or characters in programming, distinct from everyday usage of “text”.
+template literal (строковый шаблон) A string literal allowing embedded expressions, using backtick delimiters and ${expression} interpolation syntax; a loan translation.
+escape sequence (управляющая последовательность) A notation for representing special characters in source code, such as \n for newline or \t for tab; do not translate the names of these control characters.
+array (массив) An ordered collection data structure with indexed elements; false friend to French arriver / English arrive meaning a large structure.
+index (индекс массива) The zero-based position of an element within an array; distinct from a book’s table of contents.
+splice (модификация массива на месте) A method that modifies an array in place by removing or inserting elements; false friend, not to be confused with slice, which returns a copy.
+slice (выборочная копия) A method returning a shallow copy of a portion of an array without modifying the original; distinct from splice which mutates in place.
+typeof (проверка типа) An operator that returns a string indicating the type of an operand, such as “string”, “number”, or “object”.
+anonymous function (безымянная функция) A function expression without a name, e.g. function() { }, as opposed to an arrow function.
+arrow function (стрелочная функция) An ES6 concise function syntax using => notation, e.g. () => {}, with lexical this binding.
+default parameter (параметр по умолчанию) A function parameter assigned a default value via param = value syntax; distinct from optional parameter which checks for undefined.
+optional parameter (необязательный параметр) A function parameter that may be omitted and is therefore undefined when not provided; distinct from default parameter which supplies a fallback value.
+scope (область видимости) The context determining variable accessibility; in Russian documentation often kept as Latin script *scope*.
+instance (экземпляр) An object instantiated from a class; in Russian, the translated term is preferred over a transliteration of the English word.
+enumerable (перечислимый) A property attribute that allows iteration over a key via for...in and Object.entries(); descriptor value enumerable: true.
+field (поле объекта) An attribute or column of an object or table; not a physical field (e.g. sports field).
+key (ключ) A member of a [key, value] pair in data structures; distinct from a physical key or password.
+value (значение) The actual value passed or stored in a data structure; distinct from the abstract notion of “worth” or “merit”.
+coerce (привести) Implicitly convert a value from one type to another in JavaScript (type coercion).
+key-value pairs (пары ключ-значение) A data structure consisting of arrays with exactly two elements: [key, value].
+pending (ожидание) A Promise state indicating an operation is still in progress and not yet settled.
+resolved (разрешённый) A Promise state indicating successful completion; a resolved promise may still contain an error value.
+rejected (отклонённый) A Promise state indicating an error occurred; does not mean simply “to refuse” in a general sense.
+resolve (разрешить) The callback function passed to new Promise((resolve, reject)) used to settle a promise with success.
+reject (отклонить) The callback function passed to new Promise((resolve, reject)) used to settle a promise with failure.
+chaining promises (цепочка промисов) Sequential processing of Promises by appending .then() handlers in chain.
+flag (флаг) A modifier letter for regular expressions: g, i, m, s, u, y.
+global flag (флаг глобальности) The regex flag g, which causes matching against all occurrences rather than only the first.
+capturing group (захватывающая группа) A regex construct using parentheses (...) to capture and extract matched substrings.
+Symbol.match (метод Symbol.match) A well-known symbol used for custom matcher implementations on String.prototype.match().
+locale (локаль) A language-specific configuration used by internationalization APIs; distinct from geographical location.
+collator (коллактор) An Intl.Collator object used for locale-sensitive string comparison in JavaScript.
+collation (сортировка) The process of ordering strings according to language-specific rules and conventions.
+caseFirst (приоритет регистра) An Intl option specifying whether uppercase or lowercase letters take priority in sorting.
+sensitivity (чувствительность) An Intl option controlling case and accent sensitivity in string comparison: base, accent, or case.
+compare (сравнивать) The method Intl.Collator.prototype.compare(), typically passed as a callback to Array.sort().
+Object.keys (ключи объекта) A method returning an array of an object’s own enumerable property names as strings.
+Object.values (значения объекта) A method returning an array of an object’s own enumerable property values.
+Object.fromEntries (объект из пар) A static method converting an iterable of key-value pairs into a plain object.
+Map (мапа) A built-in JavaScript constructor for key-value collections keyed by any value type; created as Map(iterable).
+entries (записи объекта) A method returning an array of [key, value] pairs for each own enumerable property.
+actual (фактический) The value passed as an argument to a function in testing; false friend: not “current” or “up-to-date”.
+match (соответствие) To check if a string matches a regular expression pattern; distinct from sports “match”.
+capture (захватывать) To extract a substring value stored in a regex variable reference or template literal interpolation.
+async (ключевое слово async) An asynchronous function keyword in JavaScript; always written in Latin script in code.
+await (ключевое слово await) An operator awaiting a Promise inside an async function body; always written in Latin script in code.
+this (контекстное ключевое слово) A JavaScript keyword referring to the current execution context; never translated, always in Latin script.
+for...in (цикл по свойствам) A loop iterating over an object’s own enumerable properties; appears in code blocks of both versions.
+for...of (цикл по значению) A loop iterating over the values of an iterable object; appears in code blocks of both versions.
+spread (оператор spread) The rest/spread operator ... in JavaScript, used for spreading elements or collecting remaining arguments.
+rest (оператор rest) The rest/spread operator ... in JavaScript, used for collecting remaining function arguments or destructuring.
+promise (обещание) A core JavaScript construct representing eventual completion of an asynchronous operation; always written as promise in code.
+try...catch (конструкция перехвата) A language construct for handling exceptions in JavaScript; never translated in code or explanations.
+push (метод Array.push) A method appending one or more elements to the end of an array in JavaScript.
+pop (метод Array.pop) A method removing and returning the last element of an array in JavaScript.
+unshift (метод Array.unshift) A method prepending one or more elements to the beginning of an array in JavaScript.
+shift (метод Array.shift) A method removing and returning the first element of an array in JavaScript.
+concat (метод Array.concat) A method merging two or more arrays into a new array in JavaScript.
+join (метод Array.join) A method joining all elements of an array into a string with an optional separator in JavaScript.
+split (метод Array.split) A method splitting a string into an array of substrings based on a delimiter in JavaScript.

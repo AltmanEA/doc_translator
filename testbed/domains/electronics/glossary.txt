@@ -1,0 +1,86 @@
+analog-to-digital converter (АЦП) A device that converts continuous analog signals into discrete digital values; abbreviated ADC.
+ADC resolution bit (бит АЦП) The resolution width of an analog-to-digital converter, such as 10, 12, 14, or 16 bits; not a binary bit in computer memory.
+voltage (напряжение) Electric potential difference between two points, measured in volts; not field strength and not a person's mood.
+ADC resolution (разрешение АЦП) The number of discrete levels an ADC provides; not a document's legal permission.
+bit depth (разряд) The number of bits an ADC uses per sample; not a catalog number or a book volume.
+resistance (сопротивление) The opposition of a component to electric current; for AC circuits the total opposition is called impedance; not "отпор" in the sense of defiance.
+current (ток) The flow of electric charge, measured in amperes; not a generic flow without electrical context.
+frequency (частота) The number of cycles per second, measured in hertz; not a music single.
+sensor (датчик) A general-purpose sensing device; distinct from a transducer, which converts energy between forms.
+resistor (резистор) A passive component that opposes current flow; resistance measured in ohms, kilohms, megohms.
+LED (светодиод) A light-emitting diode, a semiconductor light source; the acronym is not translated.
+rotary encoder (энкодер) A sensor measuring angular position or rotation; not a video or photo encoder such as H.264.
+pin (вывод микросхемы или платы) A physical contact of an integrated circuit package or printed circuit board; not an output signal or a component lead.
+contact (контакт) A synonym of pin in Russian hardware documentation, meaning a connection point.
+pin (пин) An anglicism used in Russian interchangeably with the terms for "вывод" and "контакт".
+trace (дорожка печатной платы) A copper conductive line on a printed circuit board; not "track" in other contexts.
+conductor (проводник) Called a wire on a schematic and a trace on a PCB layout.
+input (вход) The pin direction mode in which data flows into a microcontroller pin; not a door or an opening.
+output (выход) The pin direction mode in which data flows out of a pin; distinct from a data output TX or a physical lead.
+microcontroller port (порт контроллера) A register group such as PORTB, PORTC, or PORTD; not a communication port.
+serial port (последовательный порт) A communication port using a serial protocol, typically a UART hardware peripheral, e.g. for programming an Arduino.
+register (регистр микроконтроллера) A hardware register such as DDRx, PORTx, or PINx; not a record in a document.
+PCB (плата) A printed circuit board; not a wooden plank.
+platform (платформа) A development platform such as Arduino, encompassing hardware and software; not a single physical board.
+bus (шина) A shared communication pathway such as I2C, SPI, or a memory bus; not a street or a road.
+net (цепь) In KiCad, a labeled electrical connection between components; an electrical circuit is a closed loop; not a household chain.
+gate (затвор) The gate terminal of a MOSFET, or a logic gate implementing a Boolean function.
+output TX (вывод данных) Data output through a serial TX channel; distinct from a pin contact or a component lead.
+lead (вывод компонента) The physical lead of a discrete component handled during soldering; distinct from an IC package pin.
+delay (задержка) A time lag, such as the Arduino delay() function or signal propagation delay; latency is the same notion for data in transit.
+external interrupt (внешнее прерывание) An interrupt triggered by an external event via attachInterrupt(); distinct from a timer interrupt.
+interrupt service routine (служба обработки прерываний) The handler code run in response to an interrupt, abbreviated ISR; Russian texts often quote the English term directly.
+restart (перезапуск) Starting a system again after it stopped; not to be confused with reset, which restores the initial state and is rendered as "сброс".
+sensor (сенсор) A conversational synonym of "датчик" in Russian; technical documentation prefers "датчик".
+actuator (актуатор) A component that exerts force or action on the environment; in mechanics the term "привод" may be preferred.
+pulse-width modulation (ШИМ) A technique encoding an analog level as pulse duration, abbreviated PWM; avoid the literal rendering "модуляция ширины импульса".
+small outline package (корпус SOP) A surface-mount integrated circuit package type; the acronym SOP is not translated.
+dual in-line package (корпус DIP) An integrated circuit package with two parallel rows of pins; the acronym DIP is not translated.
+through-hole technology (выводной монтаж) A mounting technology in which component leads pass through holes in a PCB; abbreviated THT.
+microcontroller (микроконтроллер) An integrated circuit that executes programmed instructions, such as ATmega328P, STM32, ESP32, or RP2040.
+microcontroller architecture (архитектура микроконтроллера) The instruction set and core design such as AVR, ARM, or RISC-V; not a software architecture style.
+byte (байт) An 8-bit unit of data; also the C/C++ type byte.
+flash memory (флэш-память) Non-volatile memory used for program storage; distinct from EEPROM.
+pin (ножка чипа) A colloquial Russian term for a physical connection point on an integrated circuit package.
+tolerance (допуск) The permissible deviation of a component value, such as ±5% or ±1%; not a limit or a rating.
+operating voltage (рабочее напряжение) The supply voltage a board or device requires, typically 5V or 3.3V.
+baud rate (скорость передачи) The transmission speed of a serial port, measured in bits per second, e.g. 9600 or 115200.
+duty cycle (скважность) The ratio of pulse duration to period in a PWM signal.
+data direction register (регистр направления передачи данных) A register such as DDRD, DDRB, or DDRC that sets each pin of a port as input or output.
+input pins register (регистр входных пинов) A register that reads the state of all pins of a port at once.
+port bit (бит порта) A single bit within a DDRx, PORTx, or PINx register, corresponding to one port pin; distinct from an ADC resolution bit or a memory bit.
+clock cycle (такт процессора) The basic time unit of instruction execution on a processor; distinct from a timer tick.
+schematic (электрическая схема) A graphical representation of electrical connections; not a flowchart and not a circuit board.
+sketch (скетч) An Arduino program; not a drawing sketch.
+MQTT (MQTT) Message Queuing Telemetry Transport, a machine-to-machine messaging protocol; the name is not translated.
+broker (брокер MQTT) The server side of the MQTT protocol; not a cloud broker service such as AWS IoT or Azure IoT Hub.
+topic (топик MQTT) A named message channel in MQTT, formatted like a slash-separated path.
+publish (публикация MQTT) Sending a message to an MQTT topic; not to be confused with subscribe.
+subscribe (подписка MQTT) Receiving messages from an MQTT topic; not "listen".
+payload (полезная нагрузка MQTT) The message body, typically JSON, carried by an MQTT message.
+QoS level (уровень качества обслуживания MQTT) An MQTT delivery quality level 0, 1, or 2; the abbreviation QoS is not translated.
+telemetry (телеметрия) Data transmitted remotely from a sensor or device.
+KiCad project (проект KiCad) A project directory containing .kicad_pro, .kicad_sch, and .kicad_pcb files.
+KiCad schematic file (файл схемы KiCad) A .kicad_sch file containing the symbolic representation of a circuit.
+PCB layout (макет печатной платы) A .kicad_pcb file containing the physical routing of a board.
+footprint (посадочное место) The mechanical outline and pad layout of a component on a PCB.
+symbol (символ компоненты) A graphical representation of a component in a KiCad schematic.
+by default (по умолчанию) A setting that applies unless explicitly overridden, as in "by default analogRead returns 10 bits".
+execute (выполняться) Carrying out code instructions; not "исполняться" in a legal sense.
+variable (переменная) A named storage location in C/C++; not a changing quantity in general language.
+constant (константа) A value fixed at compile time via a literal or a define, such as LOW, HIGH, or CHANGE.
+if condition (условие оператора if) The expression in parentheses after an if statement; not a problem's condition or a prerequisite.
+bitwise OR (побитовое ИЛИ) The | operator, as in PORTB | mask.
+bitwise OR assignment (побитовое ИЛИ с присваиванием) The |= operator, as in PORTB |= mask.
+bitwise NOT (побитовое отрицание) The ~ complement operator, as in ~mask.
+bitwise left shift (побитовый сдвиг влево) The << operator, as in 1 << n.
+hardware register (аппаратный регистр) A register such as DDR, PORT, or PIN on a microcontroller; distinct from a structural record in a document.
+callback function (функция обратного вызова) A function passed as an argument to be invoked by another function.
+interrupt handler (обработчик прерывания) Code that handles an interrupt event; synonymous with interrupt service routine.
+serial interface (последовательный интерфейс) A communication interface transmitting data serially, typically a UART.
+hardware UART (аппаратный UART) A dedicated UART peripheral on a microcontroller, distinct from a software-implemented serial link.
+software UART (программный UART) Serial communication implemented in software by bit-banging.
+EEPROM (EEPROM) Electrically Erasable Programmable Read-Only Memory; the abbreviation is not translated.
+type specifier (спецификатор типа) A C/C++ keyword such as volatile, const, or static that modifies a variable's type.
+interrupt (прерывание) An event that suspends normal program flow so that handling code can run.
+interrupt service routine (сервисная служба) In Russian documentation correctly rendered as "обработчик прерывания"; the literal "сервисная служба" is a mistranslation of ISR.
