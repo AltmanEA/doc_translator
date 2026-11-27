@@ -5,3 +5,6 @@ work/
 __pycache__/
 .pytest_cache/
 *.pyc
+
+# локальная привязка харнесса OpenCode (симлинк-якорь на .agents/) — не часть проекта
+.opencode/
