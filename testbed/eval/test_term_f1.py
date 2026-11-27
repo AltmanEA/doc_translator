@@ -433,6 +433,42 @@ another plain line
         assert "commit" in result
         assert "other" not in result
 
+    def test_multiword_key_preserved(self):
+        """Регрессия (находка пилота №4): ключ со пробелом/точкой/слэшем не
+        должен теряться. Раньше `^-?\\s*(\\S+)\\s*:` не матчил такие строки →
+        термин молча выбрасывался (терялись Object.keys, key-value pairs,
+        coerced / coerce)."""
+        text = (
+            "## Renderings\n"
+            "- Object.keys: ключи объекта, ключей объекта\n"
+            "- key-value pairs: пары ключ-значение, пар ключ-значение\n"
+            "- coerced / coerce: привести, приведение типа\n"
+        )
+        result = parse_renderings(text)
+        assert result["Object.keys"] == ["ключи объекта", "ключей объекта"]
+        assert result["key-value pairs"] == ["пары ключ-значение", "пар ключ-значение"]
+        assert result["coerced / coerce"] == ["привести", "приведение типа"]
+
+    def test_multiword_rendering_not_split_on_space(self):
+        """Регрессия (находка пилота №4): разделители рендерингов — только `,`
+        и `;`. Многословный рендеринг не должен дробиться по пробелам.
+        Раньше `re.split(r'[,\\s;]+')` резало «ключи объекта» на два."""
+        text = "## Renderings\n- Object.keys: ключи объекта; ключам объекта\n"
+        result = parse_renderings(text)
+        assert result["Object.keys"] == ["ключи объекта", "ключам объекта"]
+
+    def test_prose_line_in_section_ignored(self):
+        """Строка прозы-описания секции (как в реальном decisions.md) не должна
+        превращаться в фантомный термин. Реальное описание — предложение с `. `
+        перед двоеточием: «…глоссарных решений. Каждая строка: точная форма…»."""
+        text = (
+            "## Renderings\n"
+            "Машинно-читаемый блок. Каждая строка: точная форма оригинала, формы.\n"
+            "- commit: коммит\n"
+        )
+        result = parse_renderings(text)
+        assert list(result) == ["commit"]
+
 
 # ═══════════════════ build_reference_base ═══════════════════
 

@@ -133,8 +133,16 @@ def parse_renderings(decisions_text: Optional[str]) -> dict[str, list[str]]:
     Строки вида:
         commit: коммит, коммита
         commit: коммит; коммита
+        key-value pairs: пары ключ-значение, пар ключ-значение
+        Object.keys: ключи объекта, ключей объекта
+        coerced / coerce: привести, приведение типа
 
-    Разделители: , или ;   (маркер дефиса опционален).
+    Ключ — вся строка до ПЕРВОГО двоеточия: поддерживает многословные и
+    «точечные» термины (``Object.keys``, ``key-value pairs``, ``for…in``,
+    ``coerced / coerce``). Разделители рендерингов — ТОЛЬКО ``;`` или ``,``
+    (контракт glossary §5.2); пробел — часть рендеринга, поэтому многословные
+    формы не дробятся. Маркер списка (``-``/``*``) и пробелы вокруг двоеточия
+    опциональны. Строки прозы (описание секции) отбрасываются.
 
     Возвращает: {src_term: [rendering1, rendering2, ...]}
     """
@@ -164,16 +172,31 @@ def parse_renderings(decisions_text: Optional[str]) -> dict[str, list[str]]:
         if not stripped:
             continue
 
-        # Формат: `- key: val1, val2` или `key: val1; val2`
-        m = re.match(r"^-?\s*(\S+)\s*:\s*(.+)$", stripped)
+        # Формат: `- ключ: рендеринг1, рендеринг2` (маркер списка и пробелы
+        # вокруг двоеточия опциональны). Ключ — ВСЯ строка до ПЕРВОГО двоеточия,
+        # включая пробелы и точки (многословные термины вида `Object.keys`,
+        # `key-value pairs`, `coerced / coerce`, `for…in`).
+        m = re.match(r"^[-*]?\s*(.+?)\s*:\s*(.+)$", stripped)
         if not m:
             continue
 
         key = m.group(1).strip()
         values_str = m.group(2).strip()
+        if not key:
+            continue
+        # Отсекаем прозу/описание секции, случайно содержащее двоеточие
+        # («Каждая строка: …»). Признак предложения — «. » (точка + пробел),
+        # которого нет в терминах (ср. «Object.keys» — точка без пробела, «for…in»).
+        if ". " in key:
+            continue
 
-        raw_values = re.split(r"[,\s;]+", values_str)
+        # Разделители рендерингов — ТОЛЬКО запятая или `;` (контракт glossary,
+        # §5.2). Пробел — часть рендеринга (многословные формы: «записи объекта»,
+        # «пара ключ-значение»), режет по пробелу было багом (находка пилота №4).
+        raw_values = re.split(r"[;,]", values_str)
         values = [v.strip() for v in raw_values if v.strip()]
+        if not values:
+            continue
 
         result[key] = values
 
