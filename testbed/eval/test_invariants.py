@@ -134,6 +134,40 @@ class TestExtractInlineCode:
         inv = extract_invariants(src)
         assert len(inv["inline_code"]) == 3
 
+    def test_fenced_blocks_do_not_yield_inline(self):
+        """Регрессия (пилот MDN): раньше regex inline-кода сканировал весь
+        текст, включая fenced-блоки, и склеивал backtick'и фенс-маркеров через
+        весь документ → спаны вида '`\\n\\n## Syntax\\n\\n`'. Такие мусорные
+        инварианты браковали корректный перевод (I=0, ложный FAIL)."""
+        src = (
+            "Some text.\n\n"
+            "```js\nconst x = 1;\n```\n\n"
+            "## Syntax\n\n"
+            "```js\nconst y = 2;\n```\n\n"
+            "See `foo()` inline.\n"
+        )
+        inv = extract_invariants(src)
+        assert inv["inline_code"] == ["`foo()`"], inv["inline_code"]
+
+    def test_check_clean_translation_with_fences_passes(self):
+        """Тот же документ, переведённый без изменения кода и inline-кода,
+        должен давать I==1: фенс-маркеры не считаются inline-инвариантами."""
+        src = (
+            "Intro `alpha` text.\n\n"
+            "```python\nprint(1)\n```\n\n"
+            "Middle `beta` text.\n\n"
+            "```python\nprint(2)\n```\n"
+        )
+        # Перевод: проза на другом языке, но inline-код и блоки сохранены
+        trans = (
+            "Вводный `alpha` текст.\n\n"
+            "```python\nprint(1)\n```\n\n"
+            "Средний `beta` текст.\n\n"
+            "```python\nprint(2)\n```\n"
+        )
+        res = check(src, trans, None)
+        assert res["I"] == 1, res["violations"]
+
 
 # ===================================================================
 # 4. extract_invariants – URLs

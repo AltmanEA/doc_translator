@@ -89,17 +89,70 @@ def _extract_fenced(text: str) -> list[str]:
     return results
 
 
+def _mask_fenced(text: str) -> str:
+    """Заменяет каждую строку, принадлежащую fenced-блоку (включая оба
+    маркера), строкой из пробелов той же длины.
+
+    Назначение: изолировать прозу от кодовых блоков перед поиском inline-кода.
+    Внутри fenced-блоков обратные кавычки не являются inline-маркерами — они
+    часть синтаксиса блока (в т.ч. сами маркеры ``` / ~~~), и их сканирование
+    regex'ом inline-кода порождает ложные «склеенные» спаны через весь документ
+    (например ``` между закрывающим ``` одного блока и открывающим ```
+    следующего). Содержимое блоков проверяется отдельно (_extract_fenced).
+
+    Структура строк сохраняется (то же число строк), чтобы не сдвигать позиции
+    в прозе и не создавать ложных склеек через границы блоков.
+    """
+    lines = text.split("\n")
+    n = len(lines)
+    out = list(lines)
+    i = 0
+    while i < n:
+        m = re.match(r"^(`{3,}|~{3,})\s*(.*)?$", lines[i])
+        if m is not None:
+            fence_char = m.group(1)[0]  # '`' or '~'
+            fence_len = len(m.group(1))
+            start = i
+            i += 1
+            closed = False
+            while i < n:
+                close_m = re.match(
+                    r"^({0}{{{1},}})\s*$".format(re.escape(fence_char), fence_len),
+                    lines[i],
+                )
+                if close_m and len(close_m.group(1)) >= fence_len:
+                    closed = True
+                    break
+                i += 1
+            if closed:
+                # маскируем строки от открывающего до закрывающего маркера вкл.
+                for k in range(start, i + 1):
+                    out[k] = " " * len(lines[k])
+                i += 1
+                continue
+            # незакрытый блок — маркер оставляем, содержимое не трогаем
+        i += 1
+    return "\n".join(out)
+
+
 def _extract_inline_code(text: str) -> list[str]:
-    """inline-код одинарными и двойными обратными кавычками."""
+    """inline-код одинарными и двойными обратными кавычками.
+
+    Ищем только в прозе: fenced-области (маркеры ``` / ~~~ и их содержимое)
+    предварительно маскируются _mask_fenced, иначе regex'ы склеивают backtick'и
+    фенс-маркеров через весь документ и порождают ложные инварианты
+    (регрессия MDN-документов с частыми фенс-блоками).
+    """
+    prose = _mask_fenced(text)
     results: list[str] = []
     seen: set[str] = set()
     # Двойные сначала — они длиннее, чтобы не перекрыться одиночными
-    for m in re.finditer(r"`{2,}[^`]+`{2,}", text):
+    for m in re.finditer(r"`{2,}[^`]+`{2,}", prose):
         val = m.group()
         if val not in seen:
             seen.add(val)
             results.append(val)
-    for m in re.finditer(r"`[^`]+`", text):
+    for m in re.finditer(r"`[^`]+`", prose):
         val = m.group()
         if val not in seen:
             seen.add(val)
