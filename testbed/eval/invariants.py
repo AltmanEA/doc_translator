@@ -135,6 +135,50 @@ def _mask_fenced(text: str) -> str:
     return "\n".join(out)
 
 
+# Символы «машинного» алфавита: не встречаются в слове естественного языка
+# (ни в русском, ни в английском), поэтому их наличие отличает литерал
+# синтаксиса от упомянутого термина. Дефис сюда сознательно НЕ включён:
+# в русском он обычный элемент слова («по-прежнему»), его включение было бы
+# допущением о языке документа (§4 AGENTS).
+_CODE_PUNCT = re.compile(r"[()\[\]{}<>|/@#;:.,=+*/\\$%^&~_]")
+_WHITESPACE = re.compile(r"\s")
+
+
+def _is_code_literal(inv: str) -> bool:
+    """True, если inline-спан — литерал синтаксиса (его нужно морозить
+    побайтово). False — если это упомянутое слово-термин прозы (переводится,
+    его судьба — глоссарий/Судья, а не побайтовый гейт I).
+
+    Чисто структурный критерий (форма написания + регистр), БЕЗ словарей и
+    допущений о языке документа (§4 AGENTS):
+
+      * заглавная буква → имя API / класс (`Object`, `Map`, `Promise`);
+      * цифра → идентификатор/литерал (`utf8`, `l10n`, `x1`);
+      * машинный символ → код/путь/выражение (`Object.entries`, `for...in`,
+        `foo_bar`, `a==b`, `[]`);
+      * пробел/таб → фрагмент выражения (многословный код).
+
+    Голые строчные слова без перечисленного (`entries`, `object`) трактуются
+    как упомянутые термины: автор выделил их как понятие, а не потребовал
+    воспроизвести литерал. Это осознанная цена: плейсхолдеры (`foo`, `bar`)
+    и строчные имена параметров перестают защищаться гейтом,
+    зато корректный перевод терминов прозы больше не бракуется (регрессия
+    MDN-документов: ложный FAIL на `entries`).
+    """
+    core = inv.strip("`")
+    if not core:
+        return False
+    if any(c.isupper() for c in core):
+        return True
+    if any(c.isdigit() for c in core):
+        return True
+    if _CODE_PUNCT.search(core):
+        return True
+    if _WHITESPACE.search(core):
+        return True
+    return False
+
+
 def _extract_inline_code(text: str) -> list[str]:
     """inline-код одинарными и двойными обратными кавычками.
 
@@ -435,7 +479,11 @@ def _find_violations(invariants: dict[str, list[str]],
             ))
 
     # --- inline code ---
+    # Побайтово замораживаются только литералы синтаксиса (см. _is_code_literal);
+    # упомянутые слова-термины прозы не считаются инвариантом побайтовости.
     for inv in invariants["inline_code"]:
+        if not _is_code_literal(inv):
+            continue
         if inv not in translated_normalized:
             violations.append(Violation(
                 "inline_code",

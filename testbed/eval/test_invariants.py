@@ -168,6 +168,24 @@ class TestExtractInlineCode:
         res = check(src, trans, None)
         assert res["I"] == 1, res["violations"]
 
+    def test_prose_term_not_frozen(self):
+        """Упомянутое слово-термин в бэктиках (голое строчное слово) — НЕ
+        инвариант побайтовости: его перевод не должен браковаться гейтом I.
+        Регрессия MDN: ложный FAIL на `entries` → «записей»."""
+        src = "The Map() constructor accepts an iterable of `entries`."
+        trans = "Конструктор `Map()` принимает итерируемый объект записей."
+        res = check(src, trans, None)
+        assert res["I"] == 1, res["violations"]
+
+    def test_api_literal_still_frozen(self):
+        """Литерал синтаксиса (имя API с заглавной / машинными символами)
+        по-прежнему морозится побайтово: его порча даёт нарушение inline_code."""
+        src = "Use `Object.entries` here."
+        trans = "Используйте тут методы объекта."  # литерал потерян
+        res = check(src, trans, None)
+        cats = [v["category"] for v in res["violations"]]
+        assert "inline_code" in cats, res["violations"]
+
 
 # ===================================================================
 # 4. extract_invariants – URLs
@@ -705,8 +723,8 @@ class TestViolationStructure:
     REQUIRED_KEYS = {"category", "expected", "reason", "source_span", "file_hint"}
 
     def test_violation_has_required_fields(self):
-        src = "`code`"
-        translated = "текст"  # inline-код потерян
+        src = "`code_block`"
+        translated = "текст"  # inline-литерал потерян
         result = check(src, translated)
         assert result["I"] == 0
         for v in result["violations"]:
