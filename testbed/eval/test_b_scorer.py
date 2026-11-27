@@ -591,3 +591,24 @@ class TestEdgeCases:
                 assert len(uc) > 0
         finally:
             Path(src).unlink(missing_ok=True)
+
+
+def test_score_b_accepts_source_as_text_not_path():
+    """score_b задокументирован как «путь ИЛИ строка». Реальный вызов из
+    evaluate_run передаёт ТЕКСТ (не путь). Раньше это падало: resolve_citations
+    получал большой текст как путь → OSError(ENAMETOOLONG). Регрессия:
+    источник — большой текст, evidence с разрешимым спаном → B считается."""
+    src_text = ("# Заголовок\n\nПервое предложение оригинала.\n\n"
+                "Второе предложение с уникальным термином здесь.\n\n"
+                "Заключение оригинала.\n")
+    raw = (
+        '{"B1": 3, "B2": 2, "B3": 3, "B4": 3, "evidence": ['
+        '{"criterion":"B2","source_span":"Второе предложение с уникальным термином здесь.",'
+        '"translated_span":"Second sentence.","note":"пропуск"}]}'
+    )
+    res = score_b(raw, src_text, "Second sentence.\n", reference_present=True)
+    assert res.B_na is False
+    assert res.B2 == 2
+    assert res.score == 11  # 3+2+3+3
+    # единственное evidence разрешено (SPAN есть в тексте) → неразрешённых нет
+    assert res.unresolved_share == 0.0

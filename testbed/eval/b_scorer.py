@@ -10,7 +10,9 @@
 from __future__ import annotations
 
 import json
+import os
 import re
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Union
@@ -25,6 +27,20 @@ from testbed.eval.resolve_citations import (
 # ===================================================================
 # Публичные типы данных
 # ===================================================================
+
+
+def _is_existing_path(candidate: str) -> bool:
+    """True, если candidate — путь к реальному файлу.
+
+    candidate может быть БОЛЬШИМ ТЕКСТОМ (не путём): os.stat на строке длиной
+    больше PATH_MAX бросает OSError(ENAMETOOLONG). Считаем такой текст не
+    путём, а содержимым.
+    """
+    try:
+        return Path(candidate).is_file()
+    except (OSError, ValueError):
+        return False
+
 
 @dataclass
 class BResult:
@@ -254,7 +270,20 @@ def score_b(
                 line_hint = None
             findings.append((source_span, translated_span, line_hint))
 
-        resolutions = resolve_citations(source_text, findings)
+        # resolve_citations принимает ПУТЬ, а score_b получает ТЕКСТ
+        # (документировано: «путь к исходному файлу или строка»). Если это
+        # существующий файл — используем как есть; иначе пишем во временный
+        # файл (тот же приём, что judge.normalize_errors).
+        if _is_existing_path(source_text):
+            resolutions = resolve_citations(source_text, findings)
+        else:
+            fd, tmp_src = tempfile.mkstemp(suffix=".txt", prefix="bsrc_")
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                    fh.write(source_text)
+                resolutions = resolve_citations(tmp_src, findings)
+            finally:
+                Path(tmp_src).unlink(missing_ok=True)
 
         resolved_evidence: list[dict] = []
         unresolved_citations: list[str] = []
