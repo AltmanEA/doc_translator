@@ -1,61 +1,129 @@
-autoregressive transformer (auto-regressive трансформер) An architectural model type that generates output step by step, each time relying on previous values. BERT-like models are also called auto-encoding transformers.
-attention (attention) A mechanism that allows a model to attend to certain words in an input sentence while ignoring others when processing each individual word.
-attention layer (слой внимания) A special transformer architecture layer implementing the self-attention mechanism.
-attention mask (маска внимания) A binary matrix that limits the attention mechanism's visibility scope for individual tokens.
-BERT (BERT) A pre-trained language model by Google (2018), architecturally an encoder-only model.
-checkpoint (контрольная точка) A set of model weights saved at a specific training stage and loaded for a particular architecture.
-chunking (выделение фрагментов) An NLP task involving the grouping of tokens into meaningful segments such as sentences or named entities. The B- tag marks the beginning of a segment, I- marks the interior, and O marks outside any segment.
-ClassLabel (ClassLabel) A data type in the Datasets library representing a categorical label with a mapping between integers and names.
-collate function (коллатор данных) A function that gathers individual samples from a dataset into a batch, padding to maximum length and converting to tensors.
-config.json (config.json) A configuration file used by Hugging Face Hub describing the model architecture, hyperparameters, and metadata.
-cross-entropy loss (функция потерь перекрёстной энтропии) A standard loss function for classification tasks; tokens labeled -100 are ignored.
-dataset (набор данных) A collection of structured examples (strings, tokens, labels) for training or evaluating a model.
-Dataset.map (Dataset.map) Applying a user-defined function to each element of a 🤗 Datasets library dataset.
-DataCollatorWithPadding (DataCollatorWithPadding) A dynamic padding collator from Transformers that pads tokens and masks to the batch's maximum length.
-deep learning (глубокое обучение) A branch of machine learning that uses neural networks with multiple layers.
-embedding (embedding / встраивание) A vector representation of a word or token in continuous multidimensional space.
-eval_strategy (eval_strategy) A TrainingArguments parameter specifying evaluation frequency in steps or epochs.
-evaluation_strategy (evaluation_strategy) An alias for eval_strategy in newer Transformers versions.
-F1 score (F1-мера) The harmonic mean of precision and recall; the primary quality metric for imbalanced classification tasks.
-fp16 mixed precision (fp16 mixed precision) Training with half-precision floating-point format, reducing GPU memory consumption and accelerating training.
-forward pass (прямой проход) The process of passing input data through all model layers to produce logits.
-GLUE benchmark (GLUE-бенчмарк) An academic benchmark for evaluating NLP models across 10 text-based tasks.
-gradient accumulation (накопление градиентов) Aggregating gradients from multiple mini-batches before updating weights, emulating a larger batch size when GPU memory is insufficient.
-Gradio (Gradio) A Python library for quickly creating web demos for machine learning models.
-huggingface_hub (huggingface_hub) The official client library for interacting with the Hugging Face Hub.
-Hugging Face Hub (Hugging Face Hub) A package manager-style platform for sharing models, datasets, and code.
-huggingface-cli login (huggingface-cli login) A command-line authentication tool for the Hugging Face Hub that saves credentials.
-hyperparameters (гиперпараметры) Parameters that govern the training process such as learning rate, batch size, and number of epochs, as opposed to learned weights.
-interface (интерфейс) The main Gradio component connecting a prediction function to the graphical user interface.
-label (метка) A target value (category or regression number) predicted by the model.
-loss (потеря) A numerical measure of divergence between the model's prediction and the true value.
-masked language modeling (скрытое языковое моделирование) An MLM task where a subset of tokens is replaced with [MASK] markers and the model must predict them. Pre-trained via masked language modeling.
-metric (метрика) A quantitative measure of model performance such as accuracy, F1, precision, or recall.
-MRPC (Microsoft Research Paraphrase Corpus) A dataset of 5,801 sentence pairs with labels indicating whether they are paraphrases. Part of the GLUE benchmark.
-named entity recognition (NER) (распознавание именованных сущностей) The extraction of named entities such as persons, organizations, and locations from text.
-num_labels (количество меток) A setting specifying the number of classes when building a classification model.
-num_proc (num_proc) A map() parameter specifying the number of processes for parallel dataset processing.
-optimizer (оптимизатор) An algorithm for updating model weights using gradients, such as AdamW or SGD.
-OSError (OSError) A Python system error indicating missing required files such as config.json when loading a model.
-part-of-speech tagging (разметка частей речи) Assigning a grammatical category (noun, verb, adjective…) to each lexeme; can be combined with NER or chunking.
-perplexity (перплексия) A normalized inverse probability of a corpus; lower values indicate better generative model quality.
-pip install (pip install) A command for installing Python packages via the pip package manager.
-precision (точность) The fraction of positive predictions that are actually positive.
-processing_class (processing_class) A new Trainer API parameter specifying the tokenizer used for preprocessing.
-prompt (запрос к модели) An input text message provided by a user to obtain a response or generation from an LLM.
-PyTorch (PyTorch) An open-source deep learning library by Meta offering tensors with a Tensor.size() method for dimension extraction.
-recall (полнота) The fraction of true positive examples correctly identified among all actual positives.
-return_tensors (return_tensors) A tokenizer argument specifying output format: 'pt' for PyTorch tensors, 'tf' for TensorFlow tensors, or None for Python lists.
-seq2seq models (модели seq2seq) Sequence-to-sequence architectures using encoder-decoder designs for tasks like translation and automatic summarization.
-seqeval (seqeval) A library and metric for evaluating sequences in NER, POS tagging, and chunking, producing per-entity and overall precision, recall, and F1.
-stack trace (трассировка стека) A detailed log of function calls at error time; read bottom-up to find the root cause.
-TensorFlow (TensorFlow) An open-source deep learning library by Google and an alternative to PyTorch, providing objects with .size().
-token (токен) The smallest unit of text after tokenization, which may be a word, subword, character, or interval.
-token_type_ids (token_type_ids) A field of tokenized inputs identifying whether a token belongs to the first or second sentence.
-tokenizer (токенизатор) A component that converts text into tokens including input_ids, attention_mask, and token_type_ids, with a Rust backend.
-tokenizer API (API токенизатора) A programmatic tokenizer interface with methods such as encode, decode, and word_ids.
-traceback (трассировка) A Python error report showing the chain of function calls; read bottom-up.
-Trainer API (Trainer API) A high-level interface for training and evaluating Transformers models, with methods like trainer.train and trainer.predict.
-transformers (Трансформеры) The 🤗 Transformers package providing access to thousands of pre-trained models, pipeline functions, Trainer, and AutoModel classes.
-truncation (усечение) Trimming a sequence to a maximum length to fit model constraints.
-vocabulary (словарь) The complete set of tokens known to a model, often shortened to "vocab"; defines the input_ids space.
+# Мастер-глоссарий домена. Строгий TSV (§10, Прил. B):
+#   src⇥tgt⇥alts⇥anti⇥src_alts   (разделитель — табуляция U+0009)
+#   alts/anti/src_alts — списки через ';'; здесь пустые (вводятся вручную lead QA).
+# Строки, начинающиеся с '#', — комментарии: ниже каждого термина дано
+# каноническое определение на английском (формат по умолчанию, agents.md §2.4),
+# доступное переводчику; парсер их игнорирует.
+
+autoregressive transformer	auto-regressive трансформер			
+# autoregressive transformer — An architectural model type that generates output step by step, each time relying on previous values. BERT-like models are also called auto-encoding transformers.
+attention	attention			
+# attention — A mechanism that allows a model to attend to certain words in an input sentence while ignoring others when processing each individual word.
+attention layer	слой внимания			
+# attention layer — A special transformer architecture layer implementing the self-attention mechanism.
+attention mask	маска внимания			
+# attention mask — A binary matrix that limits the attention mechanism's visibility scope for individual tokens.
+BERT	BERT			
+# BERT — A pre-trained language model by Google (2018), architecturally an encoder-only model.
+checkpoint	контрольная точка			
+# checkpoint — A set of model weights saved at a specific training stage and loaded for a particular architecture.
+chunking	выделение фрагментов			
+# chunking — An NLP task involving the grouping of tokens into meaningful segments such as sentences or named entities. The B- tag marks the beginning of a segment, I- marks the interior, and O marks outside any segment.
+ClassLabel	ClassLabel			
+# ClassLabel — A data type in the Datasets library representing a categorical label with a mapping between integers and names.
+collate function	коллатор данных			
+# collate function — A function that gathers individual samples from a dataset into a batch, padding to maximum length and converting to tensors.
+config.json	config.json			
+# config.json — A configuration file used by Hugging Face Hub describing the model architecture, hyperparameters, and metadata.
+cross-entropy loss	функция потерь перекрёстной энтропии			
+# cross-entropy loss — A standard loss function for classification tasks; tokens labeled -100 are ignored.
+dataset	набор данных			
+# dataset — A collection of structured examples (strings, tokens, labels) for training or evaluating a model.
+Dataset.map	Dataset.map			
+# Dataset.map — Applying a user-defined function to each element of a 🤗 Datasets library dataset.
+DataCollatorWithPadding	DataCollatorWithPadding			
+# DataCollatorWithPadding — A dynamic padding collator from Transformers that pads tokens and masks to the batch's maximum length.
+deep learning	глубокое обучение			
+# deep learning — A branch of machine learning that uses neural networks with multiple layers.
+embedding	embedding / встраивание			
+# embedding — A vector representation of a word or token in continuous multidimensional space.
+eval_strategy	eval_strategy			
+# eval_strategy — A TrainingArguments parameter specifying evaluation frequency in steps or epochs.
+evaluation_strategy	evaluation_strategy			
+# evaluation_strategy — An alias for eval_strategy in newer Transformers versions.
+F1 score	F1-мера			
+# F1 score — The harmonic mean of precision and recall; the primary quality metric for imbalanced classification tasks.
+fp16 mixed precision	fp16 mixed precision			
+# fp16 mixed precision — Training with half-precision floating-point format, reducing GPU memory consumption and accelerating training.
+forward pass	прямой проход			
+# forward pass — The process of passing input data through all model layers to produce logits.
+GLUE benchmark	GLUE-бенчмарк			
+# GLUE benchmark — An academic benchmark for evaluating NLP models across 10 text-based tasks.
+gradient accumulation	накопление градиентов			
+# gradient accumulation — Aggregating gradients from multiple mini-batches before updating weights, emulating a larger batch size when GPU memory is insufficient.
+Gradio	Gradio			
+# Gradio — A Python library for quickly creating web demos for machine learning models.
+huggingface_hub	huggingface_hub			
+# huggingface_hub — The official client library for interacting with the Hugging Face Hub.
+Hugging Face Hub	Hugging Face Hub			
+# Hugging Face Hub — A package manager-style platform for sharing models, datasets, and code.
+huggingface-cli login	huggingface-cli login			
+# huggingface-cli login — A command-line authentication tool for the Hugging Face Hub that saves credentials.
+hyperparameters	гиперпараметры			
+# hyperparameters — Parameters that govern the training process such as learning rate, batch size, and number of epochs, as opposed to learned weights.
+interface	интерфейс			
+# interface — The main Gradio component connecting a prediction function to the graphical user interface.
+label	метка			
+# label — A target value (category or regression number) predicted by the model.
+loss	потеря			
+# loss — A numerical measure of divergence between the model's prediction and the true value.
+masked language modeling	скрытое языковое моделирование			
+# masked language modeling — An MLM task where a subset of tokens is replaced with [MASK] markers and the model must predict them. Pre-trained via masked language modeling.
+metric	метрика			
+# metric — A quantitative measure of model performance such as accuracy, F1, precision, or recall.
+MRPC	Microsoft Research Paraphrase Corpus			
+# MRPC — A dataset of 5,801 sentence pairs with labels indicating whether they are paraphrases. Part of the GLUE benchmark.
+named entity recognition	NER			
+# named entity recognition — (распознавание именованных сущностей) The extraction of named entities such as persons, organizations, and locations from text.
+num_labels	количество меток			
+# num_labels — A setting specifying the number of classes when building a classification model.
+num_proc	num_proc			
+# num_proc — A map() parameter specifying the number of processes for parallel dataset processing.
+optimizer	оптимизатор			
+# optimizer — An algorithm for updating model weights using gradients, such as AdamW or SGD.
+OSError	OSError			
+# OSError — A Python system error indicating missing required files such as config.json when loading a model.
+part-of-speech tagging	разметка частей речи			
+# part-of-speech tagging — Assigning a grammatical category (noun, verb, adjective…) to each lexeme; can be combined with NER or chunking.
+perplexity	перплексия			
+# perplexity — A normalized inverse probability of a corpus; lower values indicate better generative model quality.
+pip install	pip install			
+# pip install — A command for installing Python packages via the pip package manager.
+precision	точность			
+# precision — The fraction of positive predictions that are actually positive.
+processing_class	processing_class			
+# processing_class — A new Trainer API parameter specifying the tokenizer used for preprocessing.
+prompt	запрос к модели			
+# prompt — An input text message provided by a user to obtain a response or generation from an LLM.
+PyTorch	PyTorch			
+# PyTorch — An open-source deep learning library by Meta offering tensors with a Tensor.size() method for dimension extraction.
+recall	полнота			
+# recall — The fraction of true positive examples correctly identified among all actual positives.
+return_tensors	return_tensors			
+# return_tensors — A tokenizer argument specifying output format: 'pt' for PyTorch tensors, 'tf' for TensorFlow tensors, or None for Python lists.
+seq2seq models	модели seq2seq			
+# seq2seq models — Sequence-to-sequence architectures using encoder-decoder designs for tasks like translation and automatic summarization.
+seqeval	seqeval			
+# seqeval — A library and metric for evaluating sequences in NER, POS tagging, and chunking, producing per-entity and overall precision, recall, and F1.
+stack trace	трассировка стека			
+# stack trace — A detailed log of function calls at error time; read bottom-up to find the root cause.
+TensorFlow	TensorFlow			
+# TensorFlow — An open-source deep learning library by Google and an alternative to PyTorch, providing objects with .size().
+token	токен			
+# token — The smallest unit of text after tokenization, which may be a word, subword, character, or interval.
+token_type_ids	token_type_ids			
+# token_type_ids — A field of tokenized inputs identifying whether a token belongs to the first or second sentence.
+tokenizer	токенизатор			
+# tokenizer — A component that converts text into tokens including input_ids, attention_mask, and token_type_ids, with a Rust backend.
+tokenizer API	API токенизатора			
+# tokenizer API — A programmatic tokenizer interface with methods such as encode, decode, and word_ids.
+traceback	трассировка			
+# traceback — A Python error report showing the chain of function calls; read bottom-up.
+Trainer API	Trainer API			
+# Trainer API — A high-level interface for training and evaluating Transformers models, with methods like trainer.train and trainer.predict.
+transformers	Трансформеры			
+# transformers — The 🤗 Transformers package providing access to thousands of pre-trained models, pipeline functions, Trainer, and AutoModel classes.
+truncation	усечение			
+# truncation — Trimming a sequence to a maximum length to fit model constraints.
+vocabulary	словарь			
+# vocabulary — The complete set of tokens known to a model, often shortened to "vocab"; defines the input_ids space.

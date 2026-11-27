@@ -1,51 +1,109 @@
-sample (выборка) A collection of observations drawn from a population for statistical analysis, not the act of choosing; also distinct from the verb 'sample' meaning to try or test
-population (генеральная совокупность) The entire group or set of individuals being studied and measured statistically, not general inhabitants or citizens of a country
-distribution (распределение) A probability law describing how values of a variable are distributed across their range, not the act of distributing or software deployment
-mean (среднее) The arithmetic average of a set of numerical values, a statistical noun, not the adjective 'overall' or 'moderate'
-median (медиана) The middle value in an ordered list of numbers, separating the higher half from the lower half, not the adjective 'intermediate' or 'central'
-mode (мода) The most frequently occurring value in a dataset, not a device operating mode or setting
-variance (дисперсия) A measure of how far values in a dataset spread out from their mean
-standard deviation (стандартное отклонение) The square root of variance, measuring dispersion of values around the mean, not behavioral deviation
-spread (разброс) The range of values in a dataset, not a deployment or unfolding action
-frequency (частота) The number of times a value or event occurs in a dataset, in the context of statistics, not the physical quantity measured in Hertz or radio waves
-probability (вероятность) A numerical measure, typically between 0 and 1, of how likely an event is to occur
-random variable (случайная величина) A variable whose possible values are outcomes of a random phenomenon, not magnitude or size in a deterministic sense
-confidence interval (доверительный интервал) A range of values estimated to contain an unknown population parameter with a specified level of confidence, referring to statistical certainty of coverage, not trust or belief
-significance level (уровень значимости) The threshold probability (alpha) below which a null hypothesis is rejected, not importance or meaningfulness
-hypothesis (гипотеза) A formal statement about a population parameter tested using sample data via statistical methods
-p-value (p-значение) A statistic used in hypothesis testing: the probability of obtaining results at least as extreme as those observed under the null hypothesis; kept in Latin script in Russian technical text.
-power (мощность критерия) The probability that a statistical test correctly rejects the null hypothesis when the alternative hypothesis is true, i.e. the capability of a statistical test, not electrical power measured in watts
-error (статистическая ошибка) An error inherent in estimation or measurement within statistics, such as residual or deviation from the true value, not a programming bug or fault in code logic
-bias (смещение) A systematic error in an estimator that causes its expected value to deviate from the true parameter value, not prejudice in the context of machine learning fairness
-outlier (выброс) An observation point that lies an abnormal distance from other values in a dataset, often warranting investigation or removal, not the act of discarding data manually
-correlation (корреляция) A statistical measure of the degree and direction of linear association between two variables, not transformer winding correlation in electronics
-regression (регрессия) A set of statistical methods for modeling the relationship between a dependent variable and one or more independent variables, as a statistical model, not regression to past states nor software testing regression
-slope (наклон) The steepness of a line or curve representing the rate of change of one variable relative to another, not tilting motion or angle in a physical sense
-coefficient of determination (коэффициент детерминации) The proportion of total variation in the dependent variable explained by the regression model, typically denoted R²
-relationship (зависимость) A connection or association between variables in a dataset, not kinship or familial relations
-proportion (пропорция) A part, share, or fraction considered as a percentage of a whole; a fractional part within a given dataset, not harmony or aesthetic balance of parts
-DataFrame (датафрейм) The core two-dimensional tabular data structure class in pandas for storing rows and columns with labeled axes, kept verbatim in source code
-dataset (датасет) A structured collection of data, conventionally transliterated and accepted as-is in Russian technical text
-column (столбец) A vertical array of values in a tabular data structure, not a military formation or architectural pillar
-row (строка таблицы) A horizontal entry in a tabular data structure containing one set of values across all columns, not a line of text or string variable
-index (индекс DataFrame) A label-based identifier column in a DataFrame used for locating and aligning data rows, not a generic pointer or mathematical exponentiation
-field (поле таблицы) A named column of data within a record or table structure, not a domain of definition or geographical field
-groupby (группировка) A pandas method that partitions a DataFrame into groups based on key values, applied verbatim as a function call without translation
-value (значение) The content stored in a cell or assigned to a variable in data structures, not statistical significance or monetary payment
-accuracy (точность модели) The proportion of correct predictions among all predictions made by a classifier, not precision — these two metrics measure different aspects of model correctness
-precision (точность положительного класса) The proportion of positively predicted instances that are actually positive, not accuracy — these two metrics measure different aspects of model correctness
-recall (полнота) The proportion of actual positive instances that were correctly identified by a classifier, also known as sensitivity or true positive rate
-histogram (гистограмма) A graphical representation showing the distribution of numeric data through adjacent rectangular bars whose heights represent frequency counts
-scatter plot (точечная диаграмма) A graph that displays values for two variables as individual points plotted on Cartesian coordinates, also called diagram of dispersion
-bar chart (столбчатая диаграмма) A visualization using rectangular bars with lengths proportional to the values they represent, not a restaurant establishment or dining venue
-plot (диаграмма, общее) A general term for any visual representation of data, encompassing graphs, charts, and figures, including plot functions which are not translated
-axis (оси) A reference line along which measurements are marked in a coordinate system of a plot, not a mechanical shaft or axle
-scale (шкала) A graduated series of marks or levels used as a standard of measurement in a plot, not a physical device weighing instrument
-quantitative (количественный) Describing data or variables measured numerically in a statistical context, not merely something measurable in everyday language
-categorical (качественный признак) Describing data classified into discrete categories or groups, not of high quality or superior grade — a false friend of similar appearance
-color saturation (насыщение цвета) A property of a color describing the intensity or purity of its hue in a visualization
-pandas (pandas) The Python library name, must be preserved verbatim
-numpy (numpy) The Python library name, must be preserved verbatim
-matplotlib (matplotlib) The Python library name, must be preserved verbatim
-ggplot2 (ggplot2) The R package name, must be preserved verbatim
-R (R) The R programming language name, must be preserved verbatim
+# Мастер-глоссарий домена. Строгий TSV (§10, Прил. B):
+#   src⇥tgt⇥alts⇥anti⇥src_alts   (разделитель — табуляция U+0009)
+#   alts/anti/src_alts — списки через ';'; здесь пустые (вводятся вручную lead QA).
+# Строки, начинающиеся с '#', — комментарии: ниже каждого термина дано
+# каноническое определение на английском (формат по умолчанию, agents.md §2.4),
+# доступное переводчику; парсер их игнорирует.
+
+sample	выборка			
+# sample — A collection of observations drawn from a population for statistical analysis, not the act of choosing; also distinct from the verb 'sample' meaning to try or test
+population	генеральная совокупность			
+# population — The entire group or set of individuals being studied and measured statistically, not general inhabitants or citizens of a country
+distribution	распределение			
+# distribution — A probability law describing how values of a variable are distributed across their range, not the act of distributing or software deployment
+mean	среднее			
+# mean — The arithmetic average of a set of numerical values, a statistical noun, not the adjective 'overall' or 'moderate'
+median	медиана			
+# median — The middle value in an ordered list of numbers, separating the higher half from the lower half, not the adjective 'intermediate' or 'central'
+mode	мода			
+# mode — The most frequently occurring value in a dataset, not a device operating mode or setting
+variance	дисперсия			
+# variance — A measure of how far values in a dataset spread out from their mean
+standard deviation	стандартное отклонение			
+# standard deviation — The square root of variance, measuring dispersion of values around the mean, not behavioral deviation
+spread	разброс			
+# spread — The range of values in a dataset, not a deployment or unfolding action
+frequency	частота			
+# frequency — The number of times a value or event occurs in a dataset, in the context of statistics, not the physical quantity measured in Hertz or radio waves
+probability	вероятность			
+# probability — A numerical measure, typically between 0 and 1, of how likely an event is to occur
+random variable	случайная величина			
+# random variable — A variable whose possible values are outcomes of a random phenomenon, not magnitude or size in a deterministic sense
+confidence interval	доверительный интервал			
+# confidence interval — A range of values estimated to contain an unknown population parameter with a specified level of confidence, referring to statistical certainty of coverage, not trust or belief
+significance level	уровень значимости			
+# significance level — The threshold probability (alpha) below which a null hypothesis is rejected, not importance or meaningfulness
+hypothesis	гипотеза			
+# hypothesis — A formal statement about a population parameter tested using sample data via statistical methods
+p-value	p-значение			
+# p-value — A statistic used in hypothesis testing: the probability of obtaining results at least as extreme as those observed under the null hypothesis; kept in Latin script in Russian technical text.
+power	мощность критерия			
+# power — The probability that a statistical test correctly rejects the null hypothesis when the alternative hypothesis is true, i.e. the capability of a statistical test, not electrical power measured in watts
+error	статистическая ошибка			
+# error — An error inherent in estimation or measurement within statistics, such as residual or deviation from the true value, not a programming bug or fault in code logic
+bias	смещение			
+# bias — A systematic error in an estimator that causes its expected value to deviate from the true parameter value, not prejudice in the context of machine learning fairness
+outlier	выброс			
+# outlier — An observation point that lies an abnormal distance from other values in a dataset, often warranting investigation or removal, not the act of discarding data manually
+correlation	корреляция			
+# correlation — A statistical measure of the degree and direction of linear association between two variables, not transformer winding correlation in electronics
+regression	регрессия			
+# regression — A set of statistical methods for modeling the relationship between a dependent variable and one or more independent variables, as a statistical model, not regression to past states nor software testing regression
+slope	наклон			
+# slope — The steepness of a line or curve representing the rate of change of one variable relative to another, not tilting motion or angle in a physical sense
+coefficient of determination	коэффициент детерминации			
+# coefficient of determination — The proportion of total variation in the dependent variable explained by the regression model, typically denoted R²
+relationship	зависимость			
+# relationship — A connection or association between variables in a dataset, not kinship or familial relations
+proportion	пропорция			
+# proportion — A part, share, or fraction considered as a percentage of a whole; a fractional part within a given dataset, not harmony or aesthetic balance of parts
+DataFrame	датафрейм			
+# DataFrame — The core two-dimensional tabular data structure class in pandas for storing rows and columns with labeled axes, kept verbatim in source code
+dataset	датасет			
+# dataset — A structured collection of data, conventionally transliterated and accepted as-is in Russian technical text
+column	столбец			
+# column — A vertical array of values in a tabular data structure, not a military formation or architectural pillar
+row	строка таблицы			
+# row — A horizontal entry in a tabular data structure containing one set of values across all columns, not a line of text or string variable
+index	индекс DataFrame			
+# index — A label-based identifier column in a DataFrame used for locating and aligning data rows, not a generic pointer or mathematical exponentiation
+field	поле таблицы			
+# field — A named column of data within a record or table structure, not a domain of definition or geographical field
+groupby	группировка			
+# groupby — A pandas method that partitions a DataFrame into groups based on key values, applied verbatim as a function call without translation
+value	значение			
+# value — The content stored in a cell or assigned to a variable in data structures, not statistical significance or monetary payment
+accuracy	точность модели			
+# accuracy — The proportion of correct predictions among all predictions made by a classifier, not precision — these two metrics measure different aspects of model correctness
+precision	точность положительного класса			
+# precision — The proportion of positively predicted instances that are actually positive, not accuracy — these two metrics measure different aspects of model correctness
+recall	полнота			
+# recall — The proportion of actual positive instances that were correctly identified by a classifier, also known as sensitivity or true positive rate
+histogram	гистограмма			
+# histogram — A graphical representation showing the distribution of numeric data through adjacent rectangular bars whose heights represent frequency counts
+scatter plot	точечная диаграмма			
+# scatter plot — A graph that displays values for two variables as individual points plotted on Cartesian coordinates, also called diagram of dispersion
+bar chart	столбчатая диаграмма			
+# bar chart — A visualization using rectangular bars with lengths proportional to the values they represent, not a restaurant establishment or dining venue
+plot	диаграмма, общее			
+# plot — A general term for any visual representation of data, encompassing graphs, charts, and figures, including plot functions which are not translated
+axis	оси			
+# axis — A reference line along which measurements are marked in a coordinate system of a plot, not a mechanical shaft or axle
+scale	шкала			
+# scale — A graduated series of marks or levels used as a standard of measurement in a plot, not a physical device weighing instrument
+quantitative	количественный			
+# quantitative — Describing data or variables measured numerically in a statistical context, not merely something measurable in everyday language
+categorical	качественный признак			
+# categorical — Describing data classified into discrete categories or groups, not of high quality or superior grade — a false friend of similar appearance
+color saturation	насыщение цвета			
+# color saturation — A property of a color describing the intensity or purity of its hue in a visualization
+pandas	pandas			
+# pandas — The Python library name, must be preserved verbatim
+numpy	numpy			
+# numpy — The Python library name, must be preserved verbatim
+matplotlib	matplotlib			
+# matplotlib — The Python library name, must be preserved verbatim
+ggplot2	ggplot2			
+# ggplot2 — The R package name, must be preserved verbatim
+R	R			
+# R — The R programming language name, must be preserved verbatim

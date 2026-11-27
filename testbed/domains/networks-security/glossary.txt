@@ -1,111 +1,229 @@
-Strict-Transport-Security / HSTS (HSTS) An HTTP response header name and associated security policy that instructs browsers to communicate with a server exclusively over HTTPS for a defined period.
-TLS (TLS) Transport Layer Security is a cryptographic protocol designed to provide communications security over a network connection.
-HTTPS (HTTPS) Hypertext Transfer Protocol Secure is an extension of HTTP encrypted with TLS/SSL for secure web communication.
-HTTP (HTTP) Hypertext Transfer Protocol is the foundation protocol for data communication on the World Wide Web.
-man-in-the-middle attack (атака посредников) A network attack where the attacker secretly intercepts and relays messages between two parties who believe they are directly communicating.
-TCP (TCP) Transmission Control Protocol is a core Internet protocol providing reliable, ordered, and error-checked delivery of data streams between applications.
-UDP (UDP) User Datagram Protocol is a minimal-message transport protocol on top of IP, offering no built-in reliability guarantees.
-IP (IP) Internet Protocol is the principal communications protocol in the TCP/IP suite for routing data packets across networks.
-IPv4 (IPv4) Internet Protocol version 4 is the fourth version of the Internet Protocol, using 32-bit addresses.
-IPv6 (IPv6) Internet Protocol version 6 is the latest version of the Internet Protocol, using 128-bit addresses to address IPv4 address exhaustion.
-CIDR (CIDR) Classless Inter-Domain Routing is an approach to IPv4 and IPv6 address allocation and routing that uses variable-length subnet masking.
-DHCP (DHCP) Dynamic Host Configuration Protocol is a network protocol that automatically assigns IP addresses and other network configuration parameters to devices.
-DNS (DNS) Domain Name System is a hierarchical distributed naming system that translates domain names to IP addresses.
-NAT (NAT) Network Address Translation is a method of remapping one IP address space into another by modifying address information in packet headers.
-SNAT (SNAT) Source Network Address Translation is a NAT variant that modifies only the source IP address and port of outgoing packets.
-denial of service (DoS) attack (DoS-атака) An attack that attempts to make a machine or network resource unavailable to its intended users by overwhelming it with traffic.
-CSRF (CSRF) Cross-Site Request Forgery is an attack that tricks a victim into performing unintended actions on a trusted application where they are authenticated.
-XSS (XSS) Cross-Site Scripting is a vulnerability where attackers inject malicious scripts into otherwise legitimate web pages viewed by other users.
-MD5 (MD5) Message Digest algorithm 5 is a widely used cryptographic hash function producing a 128-bit hash value (now considered cryptographically broken).
-SHA-256 (SHA-256) Secure Hash Algorithm 256-bit is a cryptographic hash function from the SHA-2 family producing a 256-bit hash value.
-base64 (Base64) A binary-to-text encoding scheme representing binary data in an ASCII string format using 64 distinct characters.
-PAM (PAM) Pluggable Authentication Modules is a flexible library that provides modular user authentication for Linux systems.
-SOCKS (SOCKS) Socket Secure is a network protocol that routes traffic between a client and server through a proxy firewall for authentication and encryption.
-WAN (WAN) Wide Area Network is a telecommunications network extending over a large geographic distance.
-OAuth 2.0 (OAuth 2.0) An authorization framework that enables applications to obtain limited access to user accounts on an HTTP service without exposing passwords.
-RFC (RFC) Request for Comments is the principal document series for Internet Standards, protocols, and procedures.
-IETF (IETF) Internet Engineering Task Force is the primary body responsible for developing and reviewing Internet standards.
-BCP (BCP) Best Current Practice documents published by the IETF describe solutions to well-known problems or best approaches to specific issues.
-SLAAC (SLAAC) Stateless Address Autoconfiguration is a mechanism in IPv6 allowing hosts to self-configure their IP addresses using router advertisements.
-response header (заголовок ответа) An HTTP header included in the server's response to a request, carrying metadata about the response.
-request header (заголовок запроса) An HTTP header included in the client's request to the server, conveying metadata such as accepted formats, cookies, and authentication tokens.
-WWW-Authenticate (WWW-Authenticate) An HTTP response header indicating the authentication schemes the server supports for accessing a protected resource.
-Proxy-Authenticate (Proxy-Authenticate) An HTTP response header defining the authentication scheme a proxy server requires from the client.
-Authorization (Authorization) An HTTP header containing the credentials for authenticating a user agent with a server, usually after receiving a WWW-Authenticate challenge.
-Proxy-Authorization (Proxy-Authorization) An HTTP header containing the credentials required to authenticate with a proxy server.
-Set-Cookie (Set-Cookie) An HTTP response header used by servers to send a cookie to the user agent, enabling session state management.
-Strict-Transport-Security (Strict-Transport-Security) An HTTP response header that enforces secure (HTTPS) connections to a host for a specified duration.
-max-age (max-age) An HTTP directive within the Strict-Transport-Security header specifying the number of seconds the browser should remember to use only HTTPS.
-includeSubDomains (includeSubDomains) An HTTP directive indicating that the HSTS policy applies to all subdomains of the specified host.
-preload (preload) An HTTP directive signaling that the site requests inclusion in browser preload lists to enforce HTTPS before any visit.
-realm (realm) A property of certain HTTP authentication schemes defining the protection scope; in Russian texts it is typically left in Latin script, with "область (защиты)" used only as a clarification.
-credentials (учётные данные) Data used to verify the identity of a user or system account, such as usernames and passwords; not "полномочия" or transliterated forms.
-user agent (пользовательский агент) Software acting on behalf of a user, such as a web browser; also the name of the corresponding HTTP header (User-Agent).
-status code (код состояния) A three-digit numeric code returned by an HTTP server indicating the outcome of a request, such as 200 OK or 404 Not Found.
-authentication scheme (схема аутентификации) The method and protocol an application uses to verify the identity of a user or system, such as Basic, Bearer, or certificate-based schemes.
-Basic authentication scheme (базовая схема аутентификации) An HTTP authentication scheme using base64-encoded username and password in the Authorization header.
-bearer token (токен доступа) A security token whose possession grants access to a protected resource; commonly used in modern API authentication.
-challenge (вызов) In authentication contexts, a credential presented by a server to the client requiring a specific response, such as a nonce or authentication requirement.
-proxy authentication (аутентификация на прокси) Authentication performed against an intermediary proxy server rather than the origin server.
-public key (открытый ключ) A cryptographic key shared openly and used alongside a private key in asymmetric cryptography.
-private key (закрытый ключ) A secret cryptographic key kept confidential by its owner, used in asymmetric cryptography alongside a public key.
-password (пароль) A secret sequence of characters used to verify a user's identity during authentication.
-account (учётная запись) A user profile record storing credentials and settings, often called "учётная запись" as the canonical term.
-authorized_keys file (файл authorized_keys) A file on a SSH server listing public keys authorized for passwordless login.
-two-factor authentication (двухфакторная аутентификация) An authentication process requiring two distinct verification factors, typically something known (a password) and something possessed (a device).
-brute force attack (атака полным перебором) An attack technique attempting every possible combination of values until the correct one is found, commonly used to guess passwords or encryption keys.
-password login (вход по паролю) Authentication into a system using a user-supplied password.
-SSH agent (SSH-агент) A program that maintains private keys in memory so they do not need to be re-entered or stored on disk for each use.
-host key (ключ хоста) A public key belonging to an SSH server, used by clients to verify the server's identity.
-host certificate (сертификат хоста) An SSH certificate issued by a certificate authority that vouches for a server's host key.
-encryption (шифрование) The process of encoding information so that only authorized parties can access it.
-hashing (хеширование) The transformation of input data of arbitrary size into a fixed-size string via a one-way cryptographic hash function.
-reversible encoding (обратимое кодирование) An encoding scheme where the original data can be fully restored from the encoded form.
-clear text (открытый текст) Unencrypted, readable data that has not been transformed by cryptographic means.
-digital signature (цифровая подпись) A mathematical scheme verifying the integrity and authenticity of a message or document using public-key cryptography.
-firewall (межсетевой экран) A network security system that monitors and controls incoming and outgoing traffic based on predetermined rules.
-rule (правило) A set of conditions defining whether a firewall allows, blocks, or processes a network packet.
-chain (цепочка) A structured sequence of firewall rules processed in order until a match or the end is reached.
-table (таблица) A collection of rule chains in nftables/iptables firewalls, such as filter, nat, or mangle tables.
-built-in chain (встроенная цепочка) A predefined firewall chain provided by the system, such as INPUT, FORWARD, or OUTPUT.
-target (цель правила) The action taken by a firewall rule when matched, such as ACCEPT, DROP, REJECT, or LOG.
-policy (политика цепочки) The default action applied when no rule in a firewall chain matches a packet, often called the "default policy".
-verdict statement (вердикт) In nftables, a clause that terminates evaluation of a chain and determines the packet's fate, such as accept, drop, or jump.
-ruleset (набор правил) A complete set of firewall rules, possibly spanning multiple chains and tables.
-hook (точка подключения) A designated point in the kernel network stack where a firewall evaluates packets, such as prerouting or input hooks.
-priority (приоритет) The ordering value determining the sequence in which firewall modules or chains are evaluated at a hook point.
-masquerading (маскарадинг) A NAT technique where the firewall dynamically uses its own outbound IP address as the source for forwarded packets.
-Network Address Translation (трансляция сетевых адресов) A mechanism that modifies IP address information in packet headers, translating private addresses to public ones (also abbreviated NAT).
-port forwarding (проброс портов) Redirecting network traffic from a specific port on one host to a different port on another host.
-flush ruleset (очистка набора правил) To remove all rules from a firewall chain, clearing the current configuration.
-logging (журналирование) The practice of recording firewall events and packet decisions to a log for auditing and debugging.
-log (журнал) An entry recording a firewall event or packet decision; "запись в журнал" when referring to an individual entry versus "journal" as a publication.
-module (модуль) A pluggable component extending firewall functionality beyond basic packet filtering, such as rate limiting or stateful inspection.
-limit (ограничение скорости) A firewall module and options (--limit, --limit-burst) used to control the rate of packets matching a rule.
-drop (отбрасывание пакета) A firewall action that silently discards a packet without sending any response to the sender.
-packet (пакет) A formatted unit of data carried across a network, comprising a header and payload.
-IP address (IP-адрес) A numerical label assigned to each device connected to a computer network using the Internet Protocol.
-subnet mask (маска подсети) A bitmask that separates the network portion from the host portion of an IP address.
-broadcast address (широковещательный адрес) An address used to deliver a packet simultaneously to all devices on a local network segment.
-default gateway (шлюз по умолчанию) The network node that forwards traffic destined for external networks when no more specific route exists.
-routing table (таблица маршрутизации) A data table stored in a router or network host, listing preferred paths for forwarding IP packets.
-route (маршрут) A path that network packets follow from source to destination, as recorded in the routing table.
-static IP address (статический IP-адрес) An IP address manually assigned and fixed on a device, rather than obtained dynamically.
-network interface (сетевой интерфейс) A point of interaction between a device and a network, such as eth0 or wlan0.
-prefix length (длина префикса) The number of leading bits in an IPv4 or IPv6 address that represent the network portion, written in CIDR notation.
-daemon (демон) A background process running independently of user interaction, typically managed by the system init.
-service (служба) A software process managed by a system manager such as systemd; not to be confused with the HTTP concept "сервис".
-unit (юнит) In systemd, a configuration object describing a system resource such as a service, mount point, or socket.
-socket activation (активация по сокету) A mechanism where systemd opens sockets on behalf of a service and passes them upon startup.
-listen to a port (прослушивать порт) To open and wait for incoming connections on a specific network port; "слушать порт" is a calque to avoid.
-redirect (переадресация) To forward traffic from one network location to another, such as port redirection or URL redirection.
-proxy server (прокси-сервер) An intermediary server that forwards client requests to target servers, providing anonymity, caching, or filtering.
-systemd journal (журнал systemd) A centralized logging facility used by systemd to collect and store log messages from the kernel and services.
-command line (командная строка) A text-based interface for entering commands to operate a computer system.
-host (хост) A device connected to a network, referred to either as "хост" or "узел" depending on context.
-subdomain (поддомен) A domain that is part of a larger parent domain, such as mail.example.com under example.com.
-domain (домен) A unique identifier for a network zone or website, forming part of a domain name.
-port (порт) A numbered endpoint for network communication, such as TCP port 443 for HTTPS; not to be confused with "гавань".
-channel (канал) A communication pathway, often used in messaging protocols; a frequent translation trap in networking contexts.
-session (сеанс) A persistent interaction between a client and a server, such as an HTTP session maintained by cookies or tokens.
-permission (право доступа) Rights granted to access resources; distinct from "разрешение имён" (name resolution) and financial "выплата".
+# Мастер-глоссарий домена. Строгий TSV (§10, Прил. B):
+#   src⇥tgt⇥alts⇥anti⇥src_alts   (разделитель — табуляция U+0009)
+#   alts/anti/src_alts — списки через ';'; здесь пустые (вводятся вручную lead QA).
+# Строки, начинающиеся с '#', — комментарии: ниже каждого термина дано
+# каноническое определение на английском (формат по умолчанию, agents.md §2.4),
+# доступное переводчику; парсер их игнорирует.
+
+Strict-Transport-Security / HSTS	HSTS			
+# Strict-Transport-Security / HSTS — An HTTP response header name and associated security policy that instructs browsers to communicate with a server exclusively over HTTPS for a defined period.
+TLS	TLS			
+# TLS — Transport Layer Security is a cryptographic protocol designed to provide communications security over a network connection.
+HTTPS	HTTPS			
+# HTTPS — Hypertext Transfer Protocol Secure is an extension of HTTP encrypted with TLS/SSL for secure web communication.
+HTTP	HTTP			
+# HTTP — Hypertext Transfer Protocol is the foundation protocol for data communication on the World Wide Web.
+man-in-the-middle attack	атака посредников			
+# man-in-the-middle attack — A network attack where the attacker secretly intercepts and relays messages between two parties who believe they are directly communicating.
+TCP	TCP			
+# TCP — Transmission Control Protocol is a core Internet protocol providing reliable, ordered, and error-checked delivery of data streams between applications.
+UDP	UDP			
+# UDP — User Datagram Protocol is a minimal-message transport protocol on top of IP, offering no built-in reliability guarantees.
+IP	IP			
+# IP — Internet Protocol is the principal communications protocol in the TCP/IP suite for routing data packets across networks.
+IPv4	IPv4			
+# IPv4 — Internet Protocol version 4 is the fourth version of the Internet Protocol, using 32-bit addresses.
+IPv6	IPv6			
+# IPv6 — Internet Protocol version 6 is the latest version of the Internet Protocol, using 128-bit addresses to address IPv4 address exhaustion.
+CIDR	CIDR			
+# CIDR — Classless Inter-Domain Routing is an approach to IPv4 and IPv6 address allocation and routing that uses variable-length subnet masking.
+DHCP	DHCP			
+# DHCP — Dynamic Host Configuration Protocol is a network protocol that automatically assigns IP addresses and other network configuration parameters to devices.
+DNS	DNS			
+# DNS — Domain Name System is a hierarchical distributed naming system that translates domain names to IP addresses.
+NAT	NAT			
+# NAT — Network Address Translation is a method of remapping one IP address space into another by modifying address information in packet headers.
+SNAT	SNAT			
+# SNAT — Source Network Address Translation is a NAT variant that modifies only the source IP address and port of outgoing packets.
+denial of service	DoS			
+# denial of service — attack (DoS-атака) An attack that attempts to make a machine or network resource unavailable to its intended users by overwhelming it with traffic.
+CSRF	CSRF			
+# CSRF — Cross-Site Request Forgery is an attack that tricks a victim into performing unintended actions on a trusted application where they are authenticated.
+XSS	XSS			
+# XSS — Cross-Site Scripting is a vulnerability where attackers inject malicious scripts into otherwise legitimate web pages viewed by other users.
+MD5	MD5			
+# MD5 — Message Digest algorithm 5 is a widely used cryptographic hash function producing a 128-bit hash value (now considered cryptographically broken).
+SHA-256	SHA-256			
+# SHA-256 — Secure Hash Algorithm 256-bit is a cryptographic hash function from the SHA-2 family producing a 256-bit hash value.
+base64	Base64			
+# base64 — A binary-to-text encoding scheme representing binary data in an ASCII string format using 64 distinct characters.
+PAM	PAM			
+# PAM — Pluggable Authentication Modules is a flexible library that provides modular user authentication for Linux systems.
+SOCKS	SOCKS			
+# SOCKS — Socket Secure is a network protocol that routes traffic between a client and server through a proxy firewall for authentication and encryption.
+WAN	WAN			
+# WAN — Wide Area Network is a telecommunications network extending over a large geographic distance.
+OAuth 2.0	OAuth 2.0			
+# OAuth 2.0 — An authorization framework that enables applications to obtain limited access to user accounts on an HTTP service without exposing passwords.
+RFC	RFC			
+# RFC — Request for Comments is the principal document series for Internet Standards, protocols, and procedures.
+IETF	IETF			
+# IETF — Internet Engineering Task Force is the primary body responsible for developing and reviewing Internet standards.
+BCP	BCP			
+# BCP — Best Current Practice documents published by the IETF describe solutions to well-known problems or best approaches to specific issues.
+SLAAC	SLAAC			
+# SLAAC — Stateless Address Autoconfiguration is a mechanism in IPv6 allowing hosts to self-configure their IP addresses using router advertisements.
+response header	заголовок ответа			
+# response header — An HTTP header included in the server's response to a request, carrying metadata about the response.
+request header	заголовок запроса			
+# request header — An HTTP header included in the client's request to the server, conveying metadata such as accepted formats, cookies, and authentication tokens.
+WWW-Authenticate	WWW-Authenticate			
+# WWW-Authenticate — An HTTP response header indicating the authentication schemes the server supports for accessing a protected resource.
+Proxy-Authenticate	Proxy-Authenticate			
+# Proxy-Authenticate — An HTTP response header defining the authentication scheme a proxy server requires from the client.
+Authorization	Authorization			
+# Authorization — An HTTP header containing the credentials for authenticating a user agent with a server, usually after receiving a WWW-Authenticate challenge.
+Proxy-Authorization	Proxy-Authorization			
+# Proxy-Authorization — An HTTP header containing the credentials required to authenticate with a proxy server.
+Set-Cookie	Set-Cookie			
+# Set-Cookie — An HTTP response header used by servers to send a cookie to the user agent, enabling session state management.
+Strict-Transport-Security	Strict-Transport-Security			
+# Strict-Transport-Security — An HTTP response header that enforces secure (HTTPS) connections to a host for a specified duration.
+max-age	max-age			
+# max-age — An HTTP directive within the Strict-Transport-Security header specifying the number of seconds the browser should remember to use only HTTPS.
+includeSubDomains	includeSubDomains			
+# includeSubDomains — An HTTP directive indicating that the HSTS policy applies to all subdomains of the specified host.
+preload	preload			
+# preload — An HTTP directive signaling that the site requests inclusion in browser preload lists to enforce HTTPS before any visit.
+realm	realm			
+# realm — A property of certain HTTP authentication schemes defining the protection scope; in Russian texts it is typically left in Latin script, with "область (защиты)" used only as a clarification.
+credentials	учётные данные			
+# credentials — Data used to verify the identity of a user or system account, such as usernames and passwords; not "полномочия" or transliterated forms.
+user agent	пользовательский агент			
+# user agent — Software acting on behalf of a user, such as a web browser; also the name of the corresponding HTTP header (User-Agent).
+status code	код состояния			
+# status code — A three-digit numeric code returned by an HTTP server indicating the outcome of a request, such as 200 OK or 404 Not Found.
+authentication scheme	схема аутентификации			
+# authentication scheme — The method and protocol an application uses to verify the identity of a user or system, such as Basic, Bearer, or certificate-based schemes.
+Basic authentication scheme	базовая схема аутентификации			
+# Basic authentication scheme — An HTTP authentication scheme using base64-encoded username and password in the Authorization header.
+bearer token	токен доступа			
+# bearer token — A security token whose possession grants access to a protected resource; commonly used in modern API authentication.
+challenge	вызов			
+# challenge — In authentication contexts, a credential presented by a server to the client requiring a specific response, such as a nonce or authentication requirement.
+proxy authentication	аутентификация на прокси			
+# proxy authentication — Authentication performed against an intermediary proxy server rather than the origin server.
+public key	открытый ключ			
+# public key — A cryptographic key shared openly and used alongside a private key in asymmetric cryptography.
+private key	закрытый ключ			
+# private key — A secret cryptographic key kept confidential by its owner, used in asymmetric cryptography alongside a public key.
+password	пароль			
+# password — A secret sequence of characters used to verify a user's identity during authentication.
+account	учётная запись			
+# account — A user profile record storing credentials and settings, often called "учётная запись" as the canonical term.
+authorized_keys file	файл authorized_keys			
+# authorized_keys file — A file on a SSH server listing public keys authorized for passwordless login.
+two-factor authentication	двухфакторная аутентификация			
+# two-factor authentication — An authentication process requiring two distinct verification factors, typically something known (a password) and something possessed (a device).
+brute force attack	атака полным перебором			
+# brute force attack — An attack technique attempting every possible combination of values until the correct one is found, commonly used to guess passwords or encryption keys.
+password login	вход по паролю			
+# password login — Authentication into a system using a user-supplied password.
+SSH agent	SSH-агент			
+# SSH agent — A program that maintains private keys in memory so they do not need to be re-entered or stored on disk for each use.
+host key	ключ хоста			
+# host key — A public key belonging to an SSH server, used by clients to verify the server's identity.
+host certificate	сертификат хоста			
+# host certificate — An SSH certificate issued by a certificate authority that vouches for a server's host key.
+encryption	шифрование			
+# encryption — The process of encoding information so that only authorized parties can access it.
+hashing	хеширование			
+# hashing — The transformation of input data of arbitrary size into a fixed-size string via a one-way cryptographic hash function.
+reversible encoding	обратимое кодирование			
+# reversible encoding — An encoding scheme where the original data can be fully restored from the encoded form.
+clear text	открытый текст			
+# clear text — Unencrypted, readable data that has not been transformed by cryptographic means.
+digital signature	цифровая подпись			
+# digital signature — A mathematical scheme verifying the integrity and authenticity of a message or document using public-key cryptography.
+firewall	межсетевой экран			
+# firewall — A network security system that monitors and controls incoming and outgoing traffic based on predetermined rules.
+rule	правило			
+# rule — A set of conditions defining whether a firewall allows, blocks, or processes a network packet.
+chain	цепочка			
+# chain — A structured sequence of firewall rules processed in order until a match or the end is reached.
+table	таблица			
+# table — A collection of rule chains in nftables/iptables firewalls, such as filter, nat, or mangle tables.
+built-in chain	встроенная цепочка			
+# built-in chain — A predefined firewall chain provided by the system, such as INPUT, FORWARD, or OUTPUT.
+target	цель правила			
+# target — The action taken by a firewall rule when matched, such as ACCEPT, DROP, REJECT, or LOG.
+policy	политика цепочки			
+# policy — The default action applied when no rule in a firewall chain matches a packet, often called the "default policy".
+verdict statement	вердикт			
+# verdict statement — In nftables, a clause that terminates evaluation of a chain and determines the packet's fate, such as accept, drop, or jump.
+ruleset	набор правил			
+# ruleset — A complete set of firewall rules, possibly spanning multiple chains and tables.
+hook	точка подключения			
+# hook — A designated point in the kernel network stack where a firewall evaluates packets, such as prerouting or input hooks.
+priority	приоритет			
+# priority — The ordering value determining the sequence in which firewall modules or chains are evaluated at a hook point.
+masquerading	маскарадинг			
+# masquerading — A NAT technique where the firewall dynamically uses its own outbound IP address as the source for forwarded packets.
+Network Address Translation	трансляция сетевых адресов			
+# Network Address Translation — A mechanism that modifies IP address information in packet headers, translating private addresses to public ones (also abbreviated NAT).
+port forwarding	проброс портов			
+# port forwarding — Redirecting network traffic from a specific port on one host to a different port on another host.
+flush ruleset	очистка набора правил			
+# flush ruleset — To remove all rules from a firewall chain, clearing the current configuration.
+logging	журналирование			
+# logging — The practice of recording firewall events and packet decisions to a log for auditing and debugging.
+log	журнал			
+# log — An entry recording a firewall event or packet decision; "запись в журнал" when referring to an individual entry versus "journal" as a publication.
+module	модуль			
+# module — A pluggable component extending firewall functionality beyond basic packet filtering, such as rate limiting or stateful inspection.
+limit	ограничение скорости			
+# limit — A firewall module and options (--limit, --limit-burst) used to control the rate of packets matching a rule.
+drop	отбрасывание пакета			
+# drop — A firewall action that silently discards a packet without sending any response to the sender.
+packet	пакет			
+# packet — A formatted unit of data carried across a network, comprising a header and payload.
+IP address	IP-адрес			
+# IP address — A numerical label assigned to each device connected to a computer network using the Internet Protocol.
+subnet mask	маска подсети			
+# subnet mask — A bitmask that separates the network portion from the host portion of an IP address.
+broadcast address	широковещательный адрес			
+# broadcast address — An address used to deliver a packet simultaneously to all devices on a local network segment.
+default gateway	шлюз по умолчанию			
+# default gateway — The network node that forwards traffic destined for external networks when no more specific route exists.
+routing table	таблица маршрутизации			
+# routing table — A data table stored in a router or network host, listing preferred paths for forwarding IP packets.
+route	маршрут			
+# route — A path that network packets follow from source to destination, as recorded in the routing table.
+static IP address	статический IP-адрес			
+# static IP address — An IP address manually assigned and fixed on a device, rather than obtained dynamically.
+network interface	сетевой интерфейс			
+# network interface — A point of interaction between a device and a network, such as eth0 or wlan0.
+prefix length	длина префикса			
+# prefix length — The number of leading bits in an IPv4 or IPv6 address that represent the network portion, written in CIDR notation.
+daemon	демон			
+# daemon — A background process running independently of user interaction, typically managed by the system init.
+service	служба			
+# service — A software process managed by a system manager such as systemd; not to be confused with the HTTP concept "сервис".
+unit	юнит			
+# unit — In systemd, a configuration object describing a system resource such as a service, mount point, or socket.
+socket activation	активация по сокету			
+# socket activation — A mechanism where systemd opens sockets on behalf of a service and passes them upon startup.
+listen to a port	прослушивать порт			
+# listen to a port — To open and wait for incoming connections on a specific network port; "слушать порт" is a calque to avoid.
+redirect	переадресация			
+# redirect — To forward traffic from one network location to another, such as port redirection or URL redirection.
+proxy server	прокси-сервер			
+# proxy server — An intermediary server that forwards client requests to target servers, providing anonymity, caching, or filtering.
+systemd journal	журнал systemd			
+# systemd journal — A centralized logging facility used by systemd to collect and store log messages from the kernel and services.
+command line	командная строка			
+# command line — A text-based interface for entering commands to operate a computer system.
+host	хост			
+# host — A device connected to a network, referred to either as "хост" or "узел" depending on context.
+subdomain	поддомен			
+# subdomain — A domain that is part of a larger parent domain, such as mail.example.com under example.com.
+domain	домен			
+# domain — A unique identifier for a network zone or website, forming part of a domain name.
+port	порт			
+# port — A numbered endpoint for network communication, such as TCP port 443 for HTTPS; not to be confused with "гавань".
+channel	канал			
+# channel — A communication pathway, often used in messaging protocols; a frequent translation trap in networking contexts.
+session	сеанс			
+# session — A persistent interaction between a client and a server, such as an HTTP session maintained by cookies or tokens.
+permission	право доступа			
+# permission — Rights granted to access resources; distinct from "разрешение имён" (name resolution) and financial "выплата".
