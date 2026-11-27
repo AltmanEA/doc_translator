@@ -1,2 +1,7 @@
 # артефакты прогонов конвейера — не часть проекта
 work/
+
+# артефакты python/pytest
+__pycache__/
+.pytest_cache/
+*.pyc
