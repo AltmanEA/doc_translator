@@ -685,3 +685,57 @@ def test_13_run_id_format(tmp_poligon: dict) -> None:
         run_dir=run_dir, invoker=FakeInvoker(),
     )
     assert fm_r2["run_id"] == "test-domain/test-pair--ru2en--nogloss--r2"
+
+
+# ------------------------------------------------------------------
+# Регрессия: резолвер путей полигона (реальная раскладка domains/.../docs/)
+# ------------------------------------------------------------------
+
+class TestResolvePolygonLayout:
+    """evaluate-хелперы обязаны находить полигон в реальной раскладке
+    testbed/domains/<domain>/docs/<pair>/, а не только в legacy testbed/<domain>/<pair>/."""
+
+    def _mk(self, repo: Path, *, canonical: bool):
+        domain, pair = "dom", "pp"
+        if canonical:
+            d = repo / "testbed" / "domains" / domain / "docs" / pair
+            gdir = repo / "testbed" / "domains" / domain
+        else:  # legacy §1
+            d = repo / "testbed" / domain / pair
+            gdir = repo / "testbed" / domain
+        d.mkdir(parents=True)
+        gdir.mkdir(parents=True, exist_ok=True)
+        d.joinpath("en.md").write_text("English source text here.\n", encoding="utf-8")
+        d.joinpath("ru.md").write_text("Русский эталон текста.\n", encoding="utf-8")
+        d.joinpath("NOTES.md").write_text("## Термины\n", encoding="utf-8")
+        gdir.joinpath("glossary.txt").write_text("# пусто\n", encoding="utf-8")
+
+    def test_canonical_layout_resolves(self, tmp_path):
+        from testbed.eval import evaluate as ev
+        self._mk(tmp_path, canonical=True)
+        src = ev._polygon_source(tmp_path, "dom/pp", "en2ru")
+        assert src == tmp_path / "testbed" / "domains" / "dom" / "docs" / "pp" / "en.md"
+        assert src.exists()
+        ref = ev._polygon_reference(tmp_path, "dom/pp", "en2ru")
+        assert ref is not None and ref.name == "ru.md"
+        assert ev._polygon_notes(tmp_path, "dom/pp").exists()
+        assert ev._domain_glossary_text(tmp_path, "dom") == "# пусто\n"
+
+    def test_legacy_layout_resolves(self, tmp_path):
+        from testbed.eval import evaluate as ev
+        self._mk(tmp_path, canonical=False)
+        src = ev._polygon_source(tmp_path, "dom/pp", "ru2en")
+        assert src == tmp_path / "testbed" / "dom" / "pp" / "ru.md"
+        assert src.exists()
+
+    def test_a3_uses_same_original_as_runner(self, tmp_path):
+        """A3 сверяет runs source.md с оригиналом из реальной раскладки."""
+        from testbed.eval import evaluate as ev
+        self._mk(tmp_path, canonical=True)
+        run_dir = tmp_path / "runs" / "b" / "dom/pp--en2ru--gloss"
+        run_dir.mkdir(parents=True)
+        # копия, идентичная каноническому en.md
+        src = ev._polygon_source(tmp_path, "dom/pp", "en2ru")
+        run_dir.joinpath("source.md").write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+        ok, viol = ev._check_A3(tmp_path, "dom/pp", "en2ru", run_dir)
+        assert ok is True and viol == []

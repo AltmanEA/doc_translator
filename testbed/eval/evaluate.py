@@ -60,8 +60,59 @@ def _read(path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
 
+def _resolve_pair_dir(repo_root: Path, pair: str) -> Path:
+    """Каталог пары на полигоне — единый источник истины раскладки.
+
+    Порядок разрешения (первый существующий):
+      1. manifest.pair_path — каноническая раскладка реального полигона
+         ``testbed/domains/<domain>/docs/<pair>`` (тот же путь, что у runner,
+         значит A3 сверяет source.md с тем же оригиналом, что скопировал runner);
+      2. ``testbed/<domain>/<pair>`` — раскладка спеки §1 (совместимость с
+         фикстурами тестов).
+
+    Если ни одна не существует — возвращаем канонический (1): FileNotFoundError
+    укажет на понятный путь.
+    """
+    parts = pair.split("/", 1)
+    if len(parts) != 2:
+        raise ValueError(f"pair должен быть вида 'domain/pair': {pair!r}")
+    domain, pair_name = parts
+
+    # (1) каноническая раскладка реального полигона — через манифест, если он есть
+    try:
+        from .manifest import load_manifest, pair_path as _manifest_pair_path, ManifestRow
+        rows = load_manifest(repo_root / "testbed" / "manifest.md")
+        for row in rows:
+            if row.domain == domain and row.pair == pair_name:
+                cand = _manifest_pair_path(repo_root, row)
+                if cand.is_dir():
+                    return cand
+                break
+    except Exception:
+        pass
+    # (1-бэкап) та же раскладка без манифеста
+    canon = repo_root / "testbed" / "domains" / domain / "docs" / pair_name
+    if canon.is_dir():
+        return canon
+
+    # (2) раскладка спеки §1 — legacy/фикстуры
+    legacy = repo_root / "testbed" / domain / pair_name
+    if legacy.is_dir():
+        return legacy
+
+    return canon
+
+
+def _resolve_domain_dir(repo_root: Path, domain: str) -> Path:
+    """Каталог домена: сначала реальный ``testbed/domains/<domain>``, иначе ``testbed/<domain>``."""
+    canon = repo_root / "testbed" / "domains" / domain
+    if canon.is_dir():
+        return canon
+    return repo_root / "testbed" / domain
+
+
 def _polygon_source(repo_root: Path, pair: str, direction: str) -> Path:
-    pair_path = repo_root / "testbed" / pair
+    pair_path = _resolve_pair_dir(repo_root, pair)
     if direction == "ru2en":
         return pair_path / "ru.md"
     else:
@@ -69,7 +120,7 @@ def _polygon_source(repo_root: Path, pair: str, direction: str) -> Path:
 
 
 def _polygon_reference(repo_root: Path, pair: str, direction: str) -> Optional[Path]:
-    pair_path = repo_root / "testbed" / pair
+    pair_path = _resolve_pair_dir(repo_root, pair)
     if direction == "ru2en":
         ref = pair_path / "en.md"
     else:
@@ -77,8 +128,12 @@ def _polygon_reference(repo_root: Path, pair: str, direction: str) -> Optional[P
     return ref if ref.exists() else None
 
 
+def _polygon_notes(repo_root: Path, pair: str) -> Path:
+    return _resolve_pair_dir(repo_root, pair) / "NOTES.md"
+
+
 def _domain_glossary_text(repo_root: Path, domain: str) -> str:
-    p = repo_root / "testbed" / domain / "glossary.txt"
+    p = _resolve_domain_dir(repo_root, domain) / "glossary.txt"
     return _read(p)
 
 
@@ -90,7 +145,7 @@ def _global_allowlist(repo_root: Path) -> set[str]:
 
 
 def _domain_allowlist(repo_root: Path, domain: str) -> set[str]:
-    p = repo_root / "testbed" / domain / "allowlist.txt"
+    p = _resolve_domain_dir(repo_root, domain) / "allowlist.txt"
     if p.exists():
         return {l for l in _read(p).splitlines() if l.strip() and not l.strip().startswith("#")}
     return set()
@@ -147,9 +202,7 @@ def _check_A2(run_dir: Path) -> bool:
 
 
 def _check_A3(repo_root: Path, pair: str, direction: str, run_dir: Path):
-    src_polygon = repo_root / "testbed" / pair / (
-        "ru.md" if direction == "ru2en" else "en.md"
-    )
+    src_polygon = _polygon_source(repo_root, pair, direction)
     polygon_text = _read(src_polygon)
     run_src_text = _read(run_dir / "source.md")
     ok = polygon_text == run_src_text
@@ -198,7 +251,7 @@ def evaluate_run(
     reference_text = _read(ref_path) if ref_path else None
     reference_present = ref_path is not None
 
-    notes_path = repo_root / "testbed" / pair / "NOTES.md"
+    notes_path = _polygon_notes(repo_root, pair)
     notes_text = _read(notes_path) if notes_path.exists() else None
 
     translated_text = _read(run_dir / "translated.md")
