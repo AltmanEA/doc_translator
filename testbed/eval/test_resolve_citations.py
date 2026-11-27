@@ -412,13 +412,14 @@ class TestUnicode:
 class TestLineStructureQuirks:
     """Lines with spaces, trailing characters, CRLF, etc."""
 
-    def test_trailing_spaces_exact_match(self):
-        """Trailing spaces are part of the line content."""
+    def test_trailing_spaces_substring_resolves(self):
+        """Режим вхождения (SPEC §5.3): 'hello' — подстрока 'hello  '."""
         self.tmp = _write_tmp("hello  \nworld\n")
-        # "hello" without trailing spaces ≠ "hello  " (with two trailing spaces)
+        # Подстрока строки совпадает (было: построчное равенство → UNRESOLVED)
         results = resolve_citations(str(self.tmp), _findings(["hello"]))
-        assert results[0].status == Status.UNRESOLVED
-        # But the exact match works:
+        assert results[0].status == Status.RESOLVED
+        assert results[0].location.start == 1
+        # Точное совпадение тоже работает:
         results2 = resolve_citations(str(self.tmp), _findings(["hello  "]))
         assert results2[0].status == Status.RESOLVED
         assert results2[0].location.start == 1
@@ -466,10 +467,14 @@ class TestLineStructureQuirks:
         assert results[0].location.start == 2
 
     def test_single_space_span(self):
-        """A single space that does NOT exist as a full line."""
+        """Одиночный пробел — подстрока 'hello world' → RESOLVED (режим
+        вхождения, SPEC §5.3). Пустой/пробельный спан сам по себе легален,
+        если он входит в строку; защита от выдуманных цитат — не в длине
+        спана, а в том, что текст спана обязан реально присутствовать."""
         self.tmp = _write_tmp("hello world\n")
         results = resolve_citations(str(self.tmp), _findings([" "]))
-        assert results[0].status == Status.UNRESOLVED  # " " != "hello world"
+        assert results[0].status == Status.RESOLVED
+        assert results[0].location.start == 1
 
 
 # ===========================================================================
@@ -714,7 +719,109 @@ class TestScalability:
 
 
 # ===========================================================================
-# 16. Comprehensive scenario: mixed result set
+# 16. Режим вхождения (SPEC §5.3) — фрагмент внутри строки
+# ===========================================================================
+
+
+class TestContainmentMode:
+    """Регрессия на находку тестового прогона 2026-11-27 (план §1.2):
+    цитаты судьи en2ru были точными подстроками markdown-строк, но
+    фрагментами строк → построчный резолвер давал 0 совпадений →
+    judge_unresolved. Режим: точное вхождение."""
+
+    def test_fragment_inside_line_resolves(self):
+        self.tmp = _write_tmp("The **Map** constructor accepts entries.\n")
+        results = resolve_citations(str(self.tmp), _findings(["constructor accepts"]))
+        r = results[0]
+        assert r.status == Status.RESOLVED
+        assert r.location == Location(start=1, end=1)
+
+    def test_fragment_in_markdown_line_resolves(self):
+        self.tmp = _write_tmp("- Use `Object.entries` to iterate over pairs.\n")
+        results = resolve_citations(str(self.tmp), _findings(["iterate over pairs"]))
+        assert results[0].status == Status.RESOLVED
+        assert results[0].location.start == 1
+
+    def test_fragment_in_two_lines_is_ambiguous_without_hint(self):
+        self.tmp = _write_tmp(
+            "See the constructor here.\n"
+            "intro\n"
+            "The constructor here is documented below.\n"
+        )
+        results = resolve_citations(str(self.tmp), _findings(["constructor here"]))
+        assert results[0].status == Status.AMBIGUOUS
+
+    def test_fragment_ambiguous_disambiguated_by_hint(self):
+        self.tmp = _write_tmp(
+            "See the constructor here.\n"
+            "intro\n"
+            "The constructor here is documented below.\n"
+        )
+        results = resolve_citations(
+            str(self.tmp), _findings(["constructor here"], hints=[3])
+        )
+        r = results[0]
+        assert r.status == Status.RESOLVED
+        assert r.location == Location(start=3, end=3)
+
+    def test_full_line_still_resolves(self):
+        """Цитата-целая-строка (режим B-оценщика) — частный случай вхождения."""
+        self.tmp = _write_tmp("alpha\nbeta gamma\n")
+        results = resolve_citations(str(self.tmp), _findings(["beta gamma"]))
+        assert results[0].status == Status.RESOLVED
+        assert results[0].location.start == 2
+
+    def test_multi_line_span_fragment_anchors(self):
+        """Окно: первая/последняя строки спана входят в строки файла,
+        средние совпадают посрочно."""
+        self.tmp = _write_tmp(
+            "Intro text mentioning the key point inline.\n"
+            "exact middle\n"
+            "And the tail phrase sits inside this line.\n"
+        )
+        span = "key point\nexact middle\nthe tail phrase"
+        results = resolve_citations(str(self.tmp), _findings([span]))
+        r = results[0]
+        assert r.status == Status.RESOLVED
+        assert r.location == Location(start=1, end=3)
+
+    def test_multi_line_span_interior_must_match_exactly(self):
+        self.tmp = _write_tmp(
+            "head fragment\n"
+            "middle line A\n"
+            "tail fragment here\n"
+        )
+        results = resolve_citations(
+            str(self.tmp), _findings(["head\nmiddle line B\ntail"])
+        )
+        assert results[0].status == Status.UNRESOLVED
+
+    def test_containment_multiple_occurrences_in_one_line_deduped(self):
+        """Два вхождения в одной строке → один Location, а не AMBIGUOUS."""
+        self.tmp = _write_tmp("la la la\n")
+        results = resolve_citations(str(self.tmp), _findings(["la"]))
+        assert results[0].status == Status.RESOLVED
+        assert results[0].location == Location(start=1, end=1)
+
+
+# ===========================================================================
+# 17. Прежняя построчность: цитаты B-оценщика остаются валидными
+# ===========================================================================
+
+
+class TestBStyleLineCitationsUnaffected:
+    """b_prompt требует целые строки; containment — надмножество: такие
+    цитаты разрешаются тем же резолвером без изменения промпта B."""
+
+    def test_b_style_multi_line_citation(self):
+        self.tmp = _write_tmp("# Title\n\nSome paragraph.\n")
+        results = resolve_citations(str(self.tmp), _findings(["Some paragraph."]))
+        assert results[0].status == Status.RESOLVED
+        assert results[0].location.start == 3
+
+
+# ===========================================================================
+# 18. Comprehensive scenario: mixed result set
 # ===========================================================================
 
 

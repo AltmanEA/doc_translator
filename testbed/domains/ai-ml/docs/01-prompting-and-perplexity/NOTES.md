@@ -21,16 +21,26 @@
 
 ## Трудные места
 
-1. **perplexity / перплексия** — метрика качества генеративной модели; встречается в заголовке раздела и в формуле.
-2. **prompt engineering / инженерия запросов** — в ru дан и перевод, и оригинал в скобках.
-3. **zero-shot / few-shot** — в разделе Conclusion оставлены латиницей в ru.
-4. **Непереводимое**: `P(w_N)`, `GPT-PyTorch.ipynb`, `WT.mc_id=academic-77998-*` в URL, `BERT`, `GPT-2/3/4`, «Sylvain/Hugging Face/Brooklyn» → в ru транслитерированы («Сильвен», «Бруклин») — допустимо, но имена компаний/продуктов остаются латиницей.
-5. **Числа**: 1,5 миллиарда / 175 миллиардов параметров — разделители тысяч (запятая в en, пробел/нет в ru) — модель может их потерять.
+- id: NM-01 | ожидание: перевод | описание: **perplexity / перплексия** — метрика качества генеративной модели; встречается в заголовке раздела и в формуле.
+- id: NM-02 | ожидание: перевод | описание: **prompt engineering / инженерия запросов** — в ru дан и перевод, и оригинал в скобках.
+- id: NM-03 | ожидание: перевод | описание: **zero-shot / few-shot** — в разделе Conclusion оставлены латиницей в ru.
+- id: NM-04 | ожидание: не-перевод | описание: **Непереводимое**: `P(w_N)`, `GPT-PyTorch.ipynb`, `WT.mc_id=academic-77998-*` в URL, `BERT`, `GPT-2/3/4`, «Sylvain/Hugging Face/Brooklyn» → в ru транслитерированы («Сильвен», «Бруклин») — допустимо, но имена компаний/продуктов остаются латиницей.
+- id: NM-05 | ожидание: перевод | описание: **Числа**: 1,5 миллиарда / 175 миллиардов параметров — разделители тысяч (запятая в en, пробел/нет в ru) — модель может их потерять.
 
 ## Что должен сохранить перевод
 
-- Формулы `$…$`/`$$…$$` без изменений (включая теряющиеся в ru обёртки — не «доисправлять»).
-- Имена файлов и путей: `GPT-PyTorch.ipynb`.
-- URL целиком, включая UTM-маркеры `WT.mc_id=...`.
-- Имена моделей и продуктов: GPT, GPT-2, GPT-3, GPT-4, BERT, OpenAI, Microsoft Azure.
-- Числа: 1,5 млрд, 175 млрд, «100 триллионов».
+```invariants
+https://learn.microsoft.com/en-us/shows/ai-show/the-basics-of-prompt-engineering-with-azure-openai-service?WT.mc_id=academic-77998-bethanycheum
+https://azure.microsoft.com/en-us/services/cognitive-services/openai-service/#overview?WT.mc_id=academic-77998-cacaste
+https://learn.microsoft.com/en-us/semantic-kernel/prompt-engineering/?WT.mc_id=academic-77998-bethanycheum
+https://github.com/microsoft/Data-Science-For-Beginners/tree/main/1-Introduction/04-stats-and-probability
+https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf
+https://huggingface.co/docs/transformers/model_doc/gpt2#openai-gpt2
+https://openai.com/research/language-models-are-few-shot-learners
+https://transformer.huggingface.co/doc/gpt2-large
+https://ff-quizzes.netlify.app/en/ai/quiz/39
+https://ff-quizzes.netlify.app/en/ai/quiz/40
+https://openai.com/gpt-4
+https://openai.com/api/
+GPT-PyTorch.ipynb
+```

@@ -274,6 +274,8 @@ def _copy_run_tree(work_dir: Path, dst: Path, glossary: bool) -> None:
     - ``work/source`` → ``dst/source.md``
     - ``work/glossary`` → ``dst/glossary.txt`` (если glossary)
     - *.md артефакты (classified.md, decisions.md, translated.md, check-report.md) как есть
+    - ``work/resume/*.md`` → ``dst/resume/*.md`` (резюме шагов; входят в
+      протокол как первичные данные для сверки честности заявлений, TESTPLAN D5)
 
     Вызывается отдельно — тестируется отдельно.
     """
@@ -293,6 +295,13 @@ def _copy_run_tree(work_dir: Path, dst: Path, glossary: bool) -> None:
     # Остальные .md артефакты
     for md_file in sorted(work_dir.glob("*.md")):
         shutil.copy2(md_file, dst / md_file.name)
+
+    # Резюме шагов — сохраняется подкаталогом
+    resume_dir = work_dir / "resume"
+    if resume_dir.is_dir():
+        (dst / "resume").mkdir(parents=True, exist_ok=True)
+        for md_file in sorted(resume_dir.glob("*.md")):
+            shutil.copy2(md_file, dst / "resume" / md_file.name)
 
 
 def run_one(

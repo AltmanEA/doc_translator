@@ -105,8 +105,9 @@ def tmp_poligon() -> dict:
     glossary_text = "\t".join(["commit", "commit", "", "commits"]) + "\n"
     (pair_path.parent / "glossary.txt").write_text(glossary_text, encoding="utf-8")
 
-    # Global allowlist: заполняем всеми словами из en.md, чтобы A4 passed для ru2en
-    # Для ru2en foreign_tokens(flags ASCII-alpha) требует, чтобы каждое английское слово было в allowlist.
+    # Global allowlist: для ru2en A4 чистит кириллицу в переводе (чистый
+    # английский перевод проходит без allowlist); набор — на всякий случай
+    # для терминов, которые могут остаться латиницей в прозе en2ru-прогонов.
     common_en_words = [
         "title", "first", "line", "of", "text",
         "second", "contains", "code", "foo",
@@ -504,10 +505,10 @@ def test_08_no_difficulties(tmp_poligon: dict) -> None:
 
 
 def test_09_a4_foreign_token(tmp_poligon: dict) -> None:
-    """A4: \u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0430 \u0440\u0430\u0431\u043e\u0442\u044b foreign_tokens \u0434\u043b\u044f en2ru.
+    """A4: проверка foreign_tokens для en2ru (§5.5).
 
-    \u0414\u043b\u044f en2ru: \u043b\u0430\u0442\u0438\u043d\u0438\u0446\u0430 \u0432 \u043f\u0435\u0440\u0435\u0432\u0435\u0434\u0451\u043d\u043d\u043e\u043c \u0442\u0435\u043a\u0441\u0442\u0435 \u0432\u043d\u0435 allowlist \u2192 A4 False.
-    \u0421 \u0442\u043e\u043a\u0435\u043d\u043e\u043c \u0432 allowlist \u2192 A4 True.
+    Для en2ru (перевод на русский) чужой — латиница, оставшаяся в переводе.
+    Латиница вне allowlist → A4 False; токен в allowlist → A4 True.
     """
     poligon = tmp_poligon
     run_dir = poligon["run_dir"]
@@ -515,7 +516,7 @@ def test_09_a4_foreign_token(tmp_poligon: dict) -> None:
     direction = "en2ru"
     poligon["direction"] = direction
 
-    # \u0421\u043e\u0437\u0434\u0430\u0451\u043c en-source \u0438 ru-target \u0444\u0430\u0439\u043b\u044b
+    # Создаём en-source (оригинал) — ru.md для него не нужен.
     en_source = (
         "# Title\n\nHello world. This is a test.\n\n"
         "Another paragraph about code.\n"
@@ -523,26 +524,27 @@ def test_09_a4_foreign_token(tmp_poligon: dict) -> None:
     (poligon["ru_path"]).unlink(missing_ok=True)
     (poligon["en_path"]).write_text(en_source, encoding="utf-8")
 
-    # \u041f\u0435\u0440\u0435\u0432\u043e\u0434 \u0441 \u043a\u0438\u0440\u0438\u043b\u043b\u0438\u0447\u0435\u0441\u043a\u0438\u043c contamination (\u043d\u0435-\u043f\u0435\u0440\u0435\u0432\u043e\u0434)
+    # Перевод на русский с одним непереведённым латинским токеном (загрязнение).
+    # Остальная проза — кириллица, чтобы единственный «чужой» токен был детерминирован.
     contaminated_translated = (
-        "# Title\n\nHello \u043f\u0440\u0438\u0432\u0435\u0442 world. Test again.\n\n"
-        "Clean paragraph.\n"
+        "# Заголовок\n\nПривет мир. Тест снова untranslated ещё раз.\n\n"
+        "Чистый абзац.\n"
     )
     _make_fake_artifacts(run_dir, en_source, contaminated_translated)
 
+    # Латинский токен 'untranslated' не в allowlist → A4 False.
     invoker1 = FakeInvoker(judge_response='{"errors": []}')
     fm1 = evaluate_run(
         poligon["repo_root"], poligon["pair"],
         direction=direction, glossary=True, repeat=1,
         run_dir=run_dir, invoker=invoker1,
     )
-    # \u041a\u0438\u0440\u0438\u043b\u043b\u0438\u0447\u0435\u0441\u043a\u0438\u0439 \u0442\u043e\u043a\u0435\u043d '\u043f\u0440\u0438\u0432\u0435\u0442' \u043d\u0435 \u0432 allowlist \u2192 A4 False
     assert fm1["blocks"]["A"]["A4"] is False
 
-    # \u0414\u043e\u0431\u0430\u0432\u043b\u044f\u0435\u043c \u043a\u0438\u0440\u0438\u043b\u043b\u0438\u0446\u0443 \u0432 allowlist
-    cyr_word = "\u043f\u0440\u0438\u0432\u0435\u0442"
+    # Добавляем латинский токен в allowlist → A4 True.
+    latin_word = "untranslated"
     allow_path = poligon["repo_root"] / "testbed" / "allowlist.txt"
-    allow_path.write_text("title\nfirst\nline\nof\ntext\n" + cyr_word + "\n", encoding="utf-8")
+    allow_path.write_text("title\n" + latin_word + "\n", encoding="utf-8")
 
     invoker2 = FakeInvoker(judge_response='{"errors": []}')
     fm2 = evaluate_run(
@@ -609,7 +611,7 @@ def test_11_write_grade(tmp_poligon: dict) -> None:
 
     md_text = grade_path.read_text(encoding="utf-8")
     parsed_fm = parse_grade_md(md_text)
-    assert parsed_fm["spec_version"] == "1.3"
+    assert parsed_fm["spec_version"] == "1.4"
     assert parsed_fm["pair"] == poligon["pair"]
 
     from testbed.eval.grade import validate_frontmatter

@@ -276,3 +276,60 @@ class TestVerdictMultipleGateFails:
         r = compute_verdict(**_args(P_run=1, I=0))
         assert r["fail_reason"] == "process"
         assert r["valid"] is False
+
+
+class TestVerdictFailReasonsList:
+    """Список fail_reasons: все применимые причины, без маскировки (план п.7)."""
+
+    def test_single_gate_reasons_list(self):
+        """Один провал гейта → список из одной причины."""
+        r = compute_verdict(**_args(I=0))
+        assert r["fail_reasons"] == ["invariants"]
+
+    def test_gates_ordered_by_priority(self):
+        """Все гейты провалились → список в порядке приоритета."""
+        r = compute_verdict(**_args(A1=False, A3=False, P_run=1, I=0))
+        assert r["fail_reasons"] == ["artifacts", "source", "process", "invariants"]
+
+    def test_invariants_plus_judge_unresolved(self):
+        """I=0 и M недоступен: обе причины, первая — invariants (кейс en2ru)."""
+        r = compute_verdict(**_args(I=0, M_available=False))
+        assert r["fail_reasons"] == ["invariants", "judge_unresolved"]
+        assert r["fail_reason"] == "invariants"
+
+    def test_judge_unresolved_plus_critical(self):
+        """M недоступен + critical ≥ 1: обе причины (judge раньше по приоритету)."""
+        m = compute_M(500, 1, 0, 0)
+        r = compute_verdict(**_args(M=m, critical=1, M_available=False))
+        assert r["fail_reasons"] == ["judge_unresolved", "critical"]
+
+    def test_critical_not_masked_by_gate(self):
+        """Гейт I + critical: критическая ошибка судьи видна в списке."""
+        m = compute_M(500, 2, 0, 0)
+        r = compute_verdict(**_args(M=m, critical=2, I=0))
+        assert r["fail_reasons"] == ["invariants", "critical"]
+
+    def test_no_qi_reason_when_qi_uncomputable(self):
+        """При непроходимых гейтах 'qi' не добавляется (QI_diag не вычислим)."""
+        r = compute_verdict(**_args(I=0))  # QI_diag принудительно 0
+        assert "qi" not in r["fail_reasons"]
+
+    def test_no_qi_reason_when_major_blocks_pass(self):
+        """QI в зоне WEAK: списка причин нет, вердикт WEAK."""
+        m = compute_M(500, 0, 1, 0)
+        r = compute_verdict(**_args(M=m, major=1))
+        assert r["fail_reasons"] == []
+        assert r["verdict"] == "WEAK"
+
+    def test_qi_reason_when_low_quality(self):
+        """QI < 0.75 при проходных гейтах → ['qi']."""
+        r = compute_verdict(**_args(M=0.74))
+        assert r["fail_reasons"] == ["qi"]
+        assert r["fail_reason"] == "qi"
+
+    def test_fail_reason_equals_first(self):
+        """Скаляр fail_reason всегда = первая причина списка (или None)."""
+        for kwargs in ({}, {"I": 0}, {"A1": False, "critical": 1}, {"M": 0.5}):
+            r = compute_verdict(**_args(**kwargs))
+            expected = r["fail_reasons"][0] if r["fail_reasons"] else None
+            assert r["fail_reason"] == expected

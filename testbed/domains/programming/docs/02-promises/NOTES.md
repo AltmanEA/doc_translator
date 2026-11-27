@@ -30,21 +30,24 @@ Using the fetch() API → Chaining promises → Catching errors → Promise term
 
 ## Трудные места
 
-1. **pending / resolved / rejected**: термины состояния промиса. В RU pending переведён как «ожидание», resolved — не переведён дословно (контекст объяснён), rejected — «отклонён» или «отклонённый». Важно сохранить контекстную точность: «resolved» ≠ «успешный» (промис может быть resolved с value, содержащим ошибку через `throw`).
-2. **resolve / reject**: два разных смысла. `resolve()` — функция-аргумент `new Promise()` (перевести как «разрешить промис»). `reject()` — отклонить. Модель путает с общими английскими значениями.
-3. **`await` keyword**: ключевое слово языка. Не переводить ни в коде, ни в пояснениях.
-4. **`async` keyword**: ключевое слово языка. Не переводить.
-5. **chaining promises**: термин обозначает последовательное соединение `.then()` вызовов. В RU обычно называется «цепочкой промисов».
-6. **`response.ok`, `response.status`**: свойства объекта Response — однословные поля JS-объекта. Не переводить, даже если выглядят как слова.
-7. **`try...catch` block**: конструкция обработки ошибок. Не переводить.
-8. **`TypeError: Failed to fetch`**: точный текст ошибки. Не перефразировать.
+- id: NM-01 | ожидание: перевод | описание: **pending / resolved / rejected**: термины состояния промиса. В RU pending переведён как «ожидание», resolved — не переведён дословно (контекст объяснён), rejected — «отклонён» или «отклонённый». Важно сохранить контекстную точность: «resolved» ≠ «успешный» (промис может быть resolved с value, содержащим ошибку через `throw`).
+- id: NM-02 | ожидание: не-перевод | описание: **resolve / reject**: два разных смысла. `resolve()` — функция-аргумент `new Promise()` (перевести как «разрешить промис»). `reject()` — отклонить. Модель путает с общими английскими значениями.
+- id: NM-03 | ожидание: не-перевод | описание: **`await` keyword**: ключевое слово языка. Не переводить ни в коде, ни в пояснениях.
+- id: NM-04 | ожидание: не-перевод | описание: **`async` keyword**: ключевое слово языка. Не переводить.
+- id: NM-05 | ожидание: не-перевод | описание: **chaining promises**: термин обозначает последовательное соединение `.then()` вызовов. В RU обычно называется «цепочкой промисов».
+- id: NM-06 | ожидание: не-перевод | описание: **`response.ok`, `response.status`**: свойства объекта Response — однословные поля JS-объекта. Не переводить, даже если выглядят как слова.
+- id: NM-07 | ожидание: не-перевод | описание: **`try...catch` block**: конструкция обработки ошибок. Не переводить.
+- id: NM-08 | ожидание: не-перевод | описание: **`TypeError: Failed to fetch`**: точный текст ошибки. Не перефразировать.
 
 ## Что должен сохранить перевод
 
-- Полностью весь код ```js ... ``` — каждый символ включая `await`, `async`, `try`, `catch`, `throw`, `.then()`, `.catch()`.
-- Все строковые литералы: `"https://mdn.github.io/learning-area/javascript/apis/fetching-data/can-store/products.json"`, `` `${response.url}: ${response.status}` ``, `Failed to fetch: TypeError: Failed to fetch`, `Could not get products`.
-- Имена переменных: `response`, `data`, `error`, `promise`, `fetchedData`, `fetchPromise1`, `fetchPromise2`, `fetchPromise3`, `myFunction`.
-- URL-ссылки: `https://mdn.github.io/...`, `https://pouchdb.com/...`, `https://thenewtoys.dev/...`.
-- Pazuuls-маркеры: `{{jsxref("Promise", "Promise")}}`, `{{jsxref("Promise.any", "Promise.any()")}}`, etc.
-- Текст ошибок: `HTTP error: ${response.status}`, `promise is a Promise object, so this will not work`.
-- Символы в коде: `$`, `{ }`, `=>`, `!`, `===` — не заменять эквивалентами на русском.
+```invariants
+{{PreviousMenuNext("Learn_web_development/Extensions/Async_JS/Introducing", "Learn_web_development/Extensions/Async_JS/Implementing_a_promise-based_API", "Learn_web_development/Extensions/Async_JS")}}
+Promise.all()
+try...catch
+Promise()
+.catch()
+.then()
+[!NOTE]
+fetch()
+```

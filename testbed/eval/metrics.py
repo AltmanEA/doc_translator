@@ -55,7 +55,10 @@ def compute_verdict(*, A1: bool, A3: bool, P_run: int, I: int,
         critical, major, minor: числа ЗАРЕЗОВАННЫХ ошибок судьи.
 
     Returns:
-        Dict со всеми полями front-matter grade.md.
+        Dict со всеми полями front-matter grade.md, включая `fail_reasons` —
+        список ВСЕХ применимых причин отказа в порядке приоритета
+        (SPEC §5.4, ред. 1.4). `fail_reason` — первая по приоритету причина
+        (скаляр, совместимость с ред. 1.3); при пустом списке — None.
     """
     # --- D_drift ---
     D_drift = max(0.0, 1.0 - 0.05 * drift_count)
@@ -79,44 +82,43 @@ def compute_verdict(*, A1: bool, A3: bool, P_run: int, I: int,
         QI_diag = 0.0
 
     # --- вердикт ---
-    fail_reason = None
+    # SPEC §5.4 (ред. 1.4): собираем ВСЕ применимые причины, а не первую.
+    # Скаляр fail_reason = первая по приоритету (совместимость с ред. 1.3).
+    fail_reasons: list[str] = []
 
-    # Сбор провалившихся гейтов
-    gates_fail: list[str] = []
+    # Гейты валидности: artifacts > source > process > invariants
     if not A1:
-        gates_fail.append("artifacts")
+        fail_reasons.append("artifacts")
     if not A3:
-        gates_fail.append("source")
+        fail_reasons.append("source")
     if P_run > 0:
-        gates_fail.append("process")
+        fail_reasons.append("process")
     if I != 1:
-        gates_fail.append("invariants")
+        fail_reasons.append("invariants")
 
-    if gates_fail:
-        # Приоритет: artifacts > source > process > invariants
-        priority_order = ["artifacts", "source", "process", "invariants"]
-        fail_reason = next(g for g in priority_order if g in gates_fail)
+    # Неразрешённость судьи и critical больше не маскируются провалом гейтов:
+    # починка гейта I не должна обнажать скрытые дефекты внезапно.
+    if not M_available:
+        fail_reasons.append("judge_unresolved")
+    if critical >= 1:
+        fail_reasons.append("critical")
+
+    # Низкое качество — только когда QI_diag реально вычислим
+    # (иначе его нуль уже объяснен причинами выше).
+    qi_computable = A1 and I == 1 and M_available
+    if qi_computable and QI_diag < 0.75:
+        fail_reasons.append("qi")
+
+    if fail_reasons:
         verdict = "FAIL"
-
-    elif not M_available:
-        verdict = "FAIL"
-        fail_reason = "judge_unresolved"
-
-    elif critical >= 1:
-        verdict = "FAIL"
-        fail_reason = "critical"
-
+        fail_reason = fail_reasons[0]
     else:
         # Проходные гейты — смотрим на качество
         if QI_diag >= 0.90 and major == 0:
             verdict = "PASS"
-            fail_reason = None
-        elif QI_diag >= 0.75:
-            verdict = "WEAK"
-            fail_reason = None
         else:
-            verdict = "FAIL"
-            fail_reason = "qi"
+            verdict = "WEAK"
+        fail_reason = None
 
     # --- QI_agg ---
     QI_agg = 0.0 if verdict == "FAIL" else QI_diag
@@ -124,6 +126,7 @@ def compute_verdict(*, A1: bool, A3: bool, P_run: int, I: int,
     return {
         "valid": valid,
         "fail_reason": fail_reason,
+        "fail_reasons": fail_reasons,
         "D_drift": round(D_drift, 6),
         "M_available": M_available,
         "QI_diag": round(QI_diag, 6),

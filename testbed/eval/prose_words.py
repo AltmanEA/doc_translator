@@ -24,6 +24,20 @@ def _cut_nonprose(text: str) -> str:
     равнозначны как разделители.
     """
 
+    # --- 0. YAML-frontmatter (`---` … `---` в начале файла) --------------------
+    # Находка тестового прогона 2026-11-27 (EVAL_IMPROVEMENT_PLAN §1.3): ключи
+    # YAML-шапки (`title`, `slug`, `page-type`, …) попадали в прозу и считались
+    # «иностранными» токенами A4, а также завышали W (знаменатель M).
+    # Блок удаляется, только если файл НАЧИНАЕТСЯ со строки `---` и закрывающий
+    # `---` (или YAML-эквивалент `...`) найден ниже; иначе это не frontmatter
+    # (например, горизонтальные правила) и текст остаётся как есть.
+    fm_lines = text.lstrip("\ufeff").split("\n")
+    if fm_lines and fm_lines[0].strip() == "---":
+        for k in range(1, len(fm_lines)):
+            if fm_lines[k].strip() in ("---", "..."):
+                text = "\n".join(fm_lines[k + 1:])
+                break
+
     # --- 1. Фенсы ``` и ~~~ (построчный сканер) -------------------------------
     lines = text.split("\n")
     kept_lines: list[str] = []
@@ -244,14 +258,21 @@ def foreign_tokens(
     list[dict]
         ``[{'token': str, 'index': int}, …]`` — токены с «чужим» алфавитом,
         не входящие в allowed.
+
+    «Чужой» язык (§5.5 SPECIFICATION) — язык ОРИГИНАЛА, оставшийся в ПЕРЕВОДЕ:
+
+    - ``ru2en`` (перевод на английский): чужой — кириллица (непереведённый
+      русскоязычный фрагмент в английском выходе);
+    - ``en2ru`` (перевод на русский): чужой — латиница (непереведённый
+      англоязычный фрагмент в русском выходе).
     """
     tokens = prose_word_tokens(text)
     if direction == "ru2en":
-        is_foreign = lambda t: any(c.isascii() and c.isalpha() for c in t)
-    elif direction == "en2ru":
         is_foreign = lambda t: any(
             "\u0400" <= c <= "\u04FF" or "\u0500" <= c <= "\u052F" for c in t
         )
+    elif direction == "en2ru":
+        is_foreign = lambda t: any(c.isascii() and c.isalpha() for c in t)
     else:
         raise ValueError(f"unknown direction: {direction!r}")
 

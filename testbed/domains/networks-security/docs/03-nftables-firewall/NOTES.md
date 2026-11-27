@@ -59,19 +59,62 @@ en: 19829 байт, 494 строки, слов~2755; ru: 31116 байт, 597 с�
 
 ## Трудные места
 
-1. **Masquerading**: термин — оставлено «Маскарадинг» в заголовке, далее дана ссылка на Wikipedia. Само слово `masquerade` в коде не переводится.
-2. **policy drop / policy accept**: директивы nftables — не переводятся; в комментариях даётся пояснение.
-3. **hook input / forward / output / postrouting / prerouting**: технические точки входа netfilter, не переводятся.
-4. **ct state invalid / established, related**: conntrack-состояния — не переводятся.
-5. **blackhole set**: динамическое множество IP, заблокированных на минуту — терминология совпадает.
-6. **meter flood**: механизм ограничения счётчика пакетов nftables — не переводится.
+- id: NM-01 | ожидание: не-перевод | описание: **Masquerading**: термин — оставлено «Маскарадинг» в заголовке, далее дана ссылка на Wikipedia. Само слово `masquerade` в коде не переводится.
+- id: NM-02 | ожидание: не-перевод | описание: **policy drop / policy accept**: директивы nftables — не переводятся; в комментариях даётся пояснение.
+- id: NM-03 | ожидание: не-перевод | описание: **hook input / forward / output / postrouting / prerouting**: технические точки входа netfilter, не переводятся.
+- id: NM-04 | ожидание: не-перевод | описание: **ct state invalid / established, related**: conntrack-состояния — не переводятся.
+- id: NM-05 | ожидание: перевод | описание: **blackhole set**: динамическое множество IP, заблокированных на минуту — терминология совпадает.
+- id: NM-06 | ожидание: не-перевод | описание: **meter flood**: механизм ограничения счётчика пакетов nftables — не переводится.
 
 ## Что должен сохранить перевод
 
-- Полностью весь код в блоках `{{bc|...}}` и `{{hc|...}}` — каждый символ.
-- Все URI в ссылках (`https://wiki.nftables.org/...`, `https://www.netfilter.org/...`).
-- IP-диапазоны в `elements`: `10.0.0.0/8`, `172.16.0.0/12`, `fd00::/8`, etc.
-- Командные опции: `CONFIG_NFT_MASQ=m`, `meta nfproto ipv4`.
+```invariants
+https://wiki.nftables.org/wiki-nftables/index.php/Performing_Network_Address_Translation_%28NAT%29#Masquerading
+{{ic|Error: Could not process rule: No such file or directory}}
+https://wiki.nftables.org/wiki-nftables/index.php/Sets
+<new | established | related | invalid>
+{{ic|nft list set inet filter https}}
+{{man|8|nft|ADDRESS FAMILIES}}
+{{ic|ip sshguard attackers}}
+{{ic|1=CONFIG_NFT_MASQ=m}}
+{{ic|net.ipv4.ip_forward}}
+{{ic|/etc/nftables.conf}}
+{{ic|meta nfproto ipv4}}
+{{ic|nftables.service}}
+{{ic|/tmp/nftables}}
+{{ic|--protocol}}
+{{ic|masquerade}}
+{{ic|prerouting}}
+{{ic|--source}}
+{{ic|continue}}
+{{ic|my_table}}
+{{ic|--sport}}
+{{ic|iifname}}
+172.16.0.0/12
+{{ic|--file}}
+{{ic|accept}}
+{{ic|create}}
+{{ic|enp2s0}}
+{{ic|enp3s0}}
+{{ic|filter}}
+{{ic|return}}
+{{man|8|nft}}
+{{ic|input}}
+{{ic|queue}}
+{{ic|drop}}
+{{ic|inet}}
+10.0.0.0/8
+{{ic|add}}
+{{ic|ip6}}
+{{ic|nat}}
+</nowiki>
+{{ic|-f}}
+{{ic|ip}}
+<nowiki>
+elements
+fd00::/8
+{{ic|1}}
+```
 
 ## Наблюдения по фактическому содержанию
 

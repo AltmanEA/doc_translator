@@ -39,6 +39,13 @@ REQUIRED_KEYS: list = [
     "citations",
 ]
 
+# Ключи, не обязательные для схемы ред. 1.3, но участвующие в порядке вывода
+# (если присутствуют). fail_reasons добавлен в ред. 1.4: старые grade.md
+# без него валидны, новые — обязаны согласовывать его со скаляром.
+OPTIONAL_ORDERED_KEYS: list = [
+    "fail_reasons",
+]
+
 _VERDICTS = {"PASS", "WEAK", "FAIL"}
 _VALID_FAIL_REASONS = {
     "artifacts",
@@ -165,6 +172,25 @@ def validate_frontmatter(fm: dict) -> None:
         raise ValueError(
             f"fail_reason: значение {fail_reason!r} недопустимо"
         )
+
+    # fail_reasons — список всех применимых причин (ред. 1.4); опционален
+    # для совместимости со grade.md ред. 1.3. При присутствии согласован
+    # со скаляром: fail_reason = первая по приоритету.
+    fail_reasons = fm.get("fail_reasons")
+    if fail_reasons is not None:
+        if not isinstance(fail_reasons, list):
+            raise ValueError("fail_reasons: expected list")
+        for ri, reason in enumerate(fail_reasons):
+            if reason not in _VALID_FAIL_REASONS or reason is None:
+                raise ValueError(
+                    f"fail_reasons[{ri}]: значение {reason!r} недопустимо"
+                )
+        expected_first = fail_reasons[0] if fail_reasons else None
+        if fail_reason != expected_first:
+            raise ValueError(
+                f"fail_reason {fail_reason!r} ≠ первая причина "
+                f"fail_reasons {expected_first!r}"
+            )
 
     if verdict in ("PASS", "WEAK") and fail_reason is not None:
         raise ValueError(
@@ -356,10 +382,12 @@ def render_grade_md(fm: dict) -> str:
 
     ordered = copy.copy(fm)
     fm_keys = list(ordered.keys())
-    for key in frozenset(fm_keys) - set(REQUIRED_KEYS):
+    for key in frozenset(fm_keys) - set(REQUIRED_KEYS) - set(OPTIONAL_ORDERED_KEYS):
         del ordered[key]
-    # Переупорядочиваем в соответствии с REQUIRED_KEYS, сохраняя доп. ключи в конце.
-    final_order = {k: i for i, k in enumerate(REQUIRED_KEYS)}
+    # Переупорядочиваем в соответствии с REQUIRED_KEYS + OPTIONAL_ORDERED_KEYS,
+    # сохраняя доп. ключи в конце.
+    ordered_keys = REQUIRED_KEYS + OPTIONAL_ORDERED_KEYS
+    final_order = {k: i for i, k in enumerate(ordered_keys)}
     sorted_items = sorted(ordered.items(), key=lambda x: final_order.get(x[0], 999))
 
     import yaml as _yaml
@@ -381,6 +409,7 @@ def render_grade_md(fm: dict) -> str:
         ["QI_diag", _fmt(fm.get("QI_diag"))],
         ["QI_agg", _fmt(fm.get("QI_agg"))],
         ["verdict", _fmt(fm.get("verdict"))],
+        ["fail_reasons", ", ".join(fm["fail_reasons"]) if fm.get("fail_reasons") else _fmt(None)],
         ["W", _fmt(fm.get("W"))],
         ["critical", _fmt(fm.get("critical"))],
         ["major", _fmt(fm.get("major"))],

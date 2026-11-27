@@ -283,6 +283,71 @@ class TestProseText:
         assert words == ["a", "c", "e"]
 
 
+# ─── YAML-frontmatter ─────────────────────────────────────────────────────────
+
+class TestFrontmatter:
+    """Регрессия на находку тестового прогона 2026-11-27 (EVAL_IMPROVEMENT_PLAN §1.3):
+    ключи YAML-шапки попадали в прозу → ложные «иностранные» токены A4
+    (29 токенов en2ru) и завышенный W (знаменатель M)."""
+
+    def test_frontmatter_cut_entirely(self):
+        src = "---\ntitle: Object.entries()\nslug: Web/JavaScript\n---\n\nReal prose here.\n"
+        tokens = prose_word_tokens(prose_text(src))
+        assert tokens == ["Real", "prose", "here"]
+
+    def test_frontmatter_tokens_not_foreign(self):
+        """A4 en2ru: ключи/значения YAML не должны считаться латиницей-находкой."""
+        src = (
+            "---\ntitle: Заголовок\npage-type: javascript-static-method\n---\n\n"
+            "Настоящий русский текст.\n"
+        )
+        # Все токены прозы — кириллица; «javascript-static-method» из YAML вырезан.
+        results = foreign_tokens(prose_text(src), "en2ru", set())
+        assert results == []
+
+    def test_frontmatter_not_counted_in_W(self):
+        src = "---\ntitle: T\nslug: a/b/c\n---\n\none two three\n"
+        assert count_prose_words(src) == 3
+
+    def test_no_frontmatter_untouched(self):
+        """Файл без шапки — не режется (первая строка не `---`)."""
+        src = "Just prose.\nAnother line.\n"
+        tokens = prose_word_tokens(prose_text(src))
+        assert tokens == ["Just", "prose", "Another", "line"]
+
+    def test_horizontal_rule_middle_of_file_not_cut(self):
+        """Горизонтальное правило в середине не трогается: фронтматтр обязан
+        быть в НАЧАЛЕ файла."""
+        src = "Before\n\n---\n\nAfter\n"
+        tokens = prose_word_tokens(prose_text(src))
+        assert tokens == ["Before", "After"]
+
+    def test_unclosed_frontmatter_not_cut(self):
+        """Если закрывающий `---` не найден — это не frontmatter, текст целой."""
+        src = "---\ntitle: Broken\nno closer here\n"
+        assert "Broken" in prose_word_tokens(prose_text(src))
+
+    def test_dots_closer_accepted(self):
+        """YAML-эквивалент `...` тоже закрывает фронтматтр."""
+        src = "---\ntitle: X\n...\n\nbody word\n"
+        tokens = prose_word_tokens(prose_text(src))
+        assert tokens == ["body", "word"]
+
+    def test_empty_frontmatter(self):
+        src = "---\n---\n\nbody\n"
+        tokens = prose_word_tokens(prose_text(src))
+        assert tokens == ["body"]
+
+    def test_only_frontmatter_yields_no_prose(self):
+        src = "---\ntitle: X\nslug: y\n---\n"
+        assert count_prose_words(src) == 0
+
+    def test_bom_before_frontmatter_still_cut(self):
+        src = "\ufeff---\ntitle: X\n---\n\nreal\n"
+        tokens = prose_word_tokens(prose_text(src))
+        assert tokens == ["real"]
+
+
 # ─── prose_word_tokens ────────────────────────────────────────────────────────
 
 class TestProseWordTokens:
@@ -379,63 +444,84 @@ end"""
 # ─── foreign_tokens (A4) ─────────────────────────────────────────────────────
 
 class TestForeignTokens:
-    """A4: обнаружение инородного языка в прозе."""
+    """A4: обнаружение инородного языка в прозе (§5.5 SPECIFICATION).
+
+    «Чужой» — язык ОРИГИНАЛА, оставшийся в ПЕРЕВОДЕ:
+      * ru2en (перевод на англ.) → чужой кириллица;
+      * en2ru (перевод на рус.)  → чужой латиница.
+    """
 
     def setup_method(self):
-        """Общий образец для ru→en и en→ru проверок."""
-        self.src_ru = "Это текст с английским word и русским словом."
-        self.src_en = "This text has Russian слово and English word here."
+        """Образцы ПЕРЕВОДОВ с остаточным оригинальным языком."""
+        # Перевод на английский (ru2en): остался непереведённый рус. токен.
+        self.trans_en = "This text has an untranslated слово and English here."
+        # Перевод на русский (en2ru): остался непереведённый англ. токен.
+        self.trans_ru = "Этот текст содержит untranslated слово и English here."
 
-    def test_ru2en_marks_latin_no_allowed(self):
-        """Без allowed — все токены с латиницей помечаются."""
-        results = foreign_tokens(self.src_ru, "ru2en", set())
+    def test_ru2en_marks_cyrillic_no_allowed(self):
+        """ru2en: без allowed помечаются все токены с кириллицей."""
+        results = foreign_tokens(self.trans_en, "ru2en", set())
         assert len(results) >= 1
         indices = {r["index"] for r in results}
-        tokens_list = prose_word_tokens(prose_text(self.src_ru))
-        latin_indices = {i for i, tok in enumerate(tokens_list) if any(c.isascii() and c.isalpha() for c in tok)}
-        assert indices == latin_indices
+        tokens_list = prose_word_tokens(prose_text(self.trans_en))
+        cyrillic_indices = {
+            i for i, tok in enumerate(tokens_list)
+            if any("а" <= c <= "я" or c == "ё" or
+                   "\u0400" <= c <= "\u04FF" or "\u0500" <= c <= "\u052F"
+                   for c in tok)
+        }
+        assert indices == cyrillic_indices
+        # англ. токены не считаются чужими для ru2en
+        assert "This" not in {r["token"] for r in results}
 
     def test_ru2en_allowed_excluded(self):
-        """allowed-токен (содержащий латиницу), даже если foreign, не попадает в результат."""
-        # "word" содержит латиницу и находится в allowed → исключён.
-        results = foreign_tokens(self.src_ru, "ru2en", {"english", "word"})
-        idxs = {r["index"] for r in results}
-        tokens_list = prose_word_tokens(prose_text(self.src_ru))
-        # Индекс "word" (token[4]) должен отсутствовать
-        assert 4 not in idxs
+        """ru2en: allowed-токен (кириллица) не попадает в результат."""
+        results = foreign_tokens(self.trans_en, "ru2en", {"слово"})
+        assert "слово" not in {r["token"] for r in results}
+        assert results == []  # единственная кириллица — 'слово'
 
-    def test_en2ru_marks_cyrillic(self):
+    def test_ru2en_clean_english_passes(self):
+        """Регрессия A4: чистый англ. перевод (ru2en) → чужих токенов нет.
+
+        Раньше направление было перепутано и весь английский текст
+        помечался «чужим», из-за чего A4 ложно падал на корректном
+        переводе ru2en.
+        """
+        clean_en = "# Title\n\nFirst line of text. Second line is fine.\n"
+        assert foreign_tokens(prose_text(clean_en), "ru2en", set()) == []
+
+    def test_en2ru_marks_latin_no_allowed(self):
+        """en2ru: без allowed помечаются все токены с латиницей."""
         direction = "en2ru"
-        results = foreign_tokens(self.src_en, direction, set())  # без allowed
-        tokens_list = prose_word_tokens(prose_text(self.src_en))
-        cyrillic_indices = {i for i, tok in enumerate(tokens_list) if any('\u0400' <= c <= '\u04FF' or '\u0500' <= c <= '\u052F' for c in tok)}
-        # Без allowed все кириллические токены должны быть отмечены
-        assert {r["index"] for r in results} == cyrillic_indices
+        results = foreign_tokens(self.trans_ru, direction, set())
+        tokens_list = prose_word_tokens(prose_text(self.trans_ru))
+        latin_indices = {
+            i for i, tok in enumerate(tokens_list)
+            if any(c.isascii() and c.isalpha() for c in tok)
+        }
+        assert {r["index"] for r in results} == latin_indices
+        # рус. токены не считаются чужими для en2ru
+        assert "Этот" not in {r["token"] for r in results}
 
     def test_en2ru_allowed_excluded(self):
-        """allowed-токен (содержащий кириллицу) не попадает в результат en2ru."""
-        # "Русский" содержит кириллицу, но casefold == "русский" ∈ allowed → исключён.
-        results = foreign_tokens(self.src_en, "en2ru", {"русский"})
-        idxs = {r["index"] for r in results}
-        tokens_list = prose_word_tokens(prose_text(self.src_en))
-        # Ищем индекс токена, casefold которого совпадает с "русский"
-        rus_token_idx = None
-        for i, t in enumerate(tokens_list):
-            if t.casefold() == "русский":
-                rus_token_idx = i
-                break
-        if rus_token_idx is not None:
-            assert rus_token_idx not in idxs
+        """en2ru: allowed-токен (латиница) исключён, остальные латинские — помечены."""
+        results = foreign_tokens(self.trans_ru, "en2ru", {"untranslated"})
+        got = {r["token"].casefold() for r in results}
+        assert "untranslated" not in got          # в allowed → исключён
+        assert "english" in got                    # не в allowed → помечен
 
     def test_foreign_empty_result_when_all_allowed(self):
-        tokens_list = prose_word_tokens(prose_text(self.src_en))
-        all_allow = {t.casefold() for t in tokens_list if any('\u0400' <= c <= '\u04FF' for c in t)}
-        results = foreign_tokens(self.src_en, "en2ru", all_allow)
+        tokens_list = prose_word_tokens(prose_text(self.trans_ru))
+        all_allow = {
+            t.casefold() for t in tokens_list
+            if any(c.isascii() and c.isalpha() for c in t)
+        }
+        results = foreign_tokens(self.trans_ru, "en2ru", all_allow)
         assert results == []
 
     def test_foreign_index_is_correct(self):
-        results = foreign_tokens(self.src_en, "en2ru", set())
-        tokens_list = prose_word_tokens(prose_text(self.src_en))
+        results = foreign_tokens(self.trans_en, "ru2en", set())
+        tokens_list = prose_word_tokens(prose_text(self.trans_en))
         for r in results:
             assert r["index"] < len(tokens_list)
             assert r["token"] == tokens_list[r["index"]]

@@ -502,7 +502,7 @@ def evaluate_run(
         run_id_full += "--r" + str(repeat)
 
     frontmatter = {
-        "spec_version": "1.3",
+        "spec_version": "1.4",
         "run_id": run_id_full,
         "pair": pair,
         "direction": direction,
@@ -511,6 +511,7 @@ def evaluate_run(
         "batch_valid": batch_valid,
         "valid": verdict_dict["valid"],
         "fail_reason": verdict_dict["fail_reason"],
+        "fail_reasons": verdict_dict["fail_reasons"],
         "I": I,
         "term_precision": T_result.get("P"),
         "term_recall": T_result.get("R"),

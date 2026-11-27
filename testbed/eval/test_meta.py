@@ -360,7 +360,7 @@ class TestCollectMetaStructure:
     def test_spec_version(self, tmp_path):
         _minimal_files(tmp_path)
         m = meta.collect_meta(**self._build_meta_args(tmp_path))
-        assert m["spec_version"] == "1.3"
+        assert m["spec_version"] == "1.4"
 
     def test_b_prompt_hash_none_for_human(self, tmp_path):
         _minimal_files(tmp_path)
@@ -543,7 +543,7 @@ class TestRoundTrip:
 
         assert restored["version"] == "v20-integration"
         assert restored["batch_type"] == "full"
-        assert restored["spec_version"] == "1.3"
+        assert restored["spec_version"] == "1.4"
         assert restored["models"]["orchestrator"] == "o1"
         assert restored["timeout_min"] == 45
         assert restored["retries_max"] == 2

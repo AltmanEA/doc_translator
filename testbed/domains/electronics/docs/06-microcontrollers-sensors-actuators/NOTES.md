@@ -23,20 +23,37 @@
 
 ## Трудные места
 
-1. **Sensor / датчик vs transducer / преобразователь.** Датчик собирает данные из физического мира; в некоторых контекстах используется «сенсор», но канонический термин — датчик.
-2. **Actuator / исполнительный механизм.** Не путать с «привод» (в механике), здесь именно компонент, подающий воздействие на среду.
-3. **Pulse-Width Modulation / Широтно-импульсная модуляция (ШИМ).** Стандартный технический термин, не перевести как «модуляцию ширины импульса».
-4. **GPIO (General Purpose Input/Output) / GPIO.** Аббревиатура не переводится, но в тексте объясняется.
-5. **Pin (контакт вывода):** `A0`, `A1`, `D0`, `D1` — номера контактов Arduino Uno. В русском переводе сохранены латинские обозначения.
-6. **Непереводимые идентификаторы:** `analogWrite()`, `digitalWrite()`, `pinMode()` — имена функций Arduino; `B00001000` — битовая константа C++.
-7. **Омоним «вывод»:** pin платы (контакт) vs output (выходной сигнал). Контекст определяет значение.
+- id: NM-01 | ожидание: перевод | описание: **Sensor / датчик vs transducer / преобразователь.** Датчик собирает данные из физического мира; в некоторых контекстах используется «сенсор», но канонический термин — датчик.
+- id: NM-02 | ожидание: перевод | описание: **Actuator / исполнительный механизм.** Не путать с «привод» (в механике), здесь именно компонент, подающий воздействие на среду.
+- id: NM-03 | ожидание: не-перевод | описание: **Pulse-Width Modulation / Широтно-импульсная модуляция (ШИМ).** Стандартный технический термин, не перевести как «модуляцию ширины импульса».
+- id: NM-04 | ожидание: не-перевод | описание: **GPIO (General Purpose Input/Output) / GPIO.** Аббревиатура не переводится, но в тексте объясняется.
+- id: NM-05 | ожидание: не-перевод | описание: **Pin (контакт вывода):** `A0`, `A1`, `D0`, `D1` — номера контактов Arduino Uno. В русском переводе сохранены латинские обозначения.
+- id: NM-06 | ожидание: не-перевод | описание: **Непереводимые идентификаторы:** `analogWrite()`, `digitalWrite()`, `pinMode()` — имена функций Arduino; `B00001000` — битовая константа C++.
+- id: NM-07 | ожидание: перевод | описание: **Омоним «вывод»:** pin платы (контакт) vs output (выходной сигнал). Контекст определяет значение.
 
 ## Что должен сохранить перевод
 
-- Все имена пинов: `A0`, `A1`, `D0`, `D1`, `D2`, `D3`, `D4`, `D5`, `D6`, `D9`, `D11`, `D12`, `D13`, `GND`, `5V`, `VIN` — точно.
-- Все имена функций: `setup()`, `loop()`, `pinMode()`, `digitalWrite()`, `analogRead()`, `delay()`, `Serial.begin()`, `Serial.println()` — строго латиницей.
-- Битовые константы: `B00001000`, `HIGH`, `LOW`, `INPUT`, `OUTPUT` — не менять.
-- MQTT-топики: `$SYS/broker/clients/total`, `/topic/telemetry`, `/topic/command`, `/temperature` — оставить без изменений.
-- Код C++ / Arduino sketch: все листинги, включая комментарии кода.
-- Значения компонентов: `220 Ω`, `10 kΩ`, `9 V`, `100 µF` — номиналы точно.
-- СкетчNote ссылка: `../../../sketchnotes/lesson-3.jpg`.
+```invariants
+https://www.seeedstudio.com/blog/2019/10/14/temperature-sensors-for-arduino-projects/
+https://developer.microsoft.com/reactor/?WT.mc_id=academic-17441-jabenn
+https://youtube.com/playlist?list=PLmsFUfdnGr3xRts0TIwyaHyQuHaNQcb6-
+https://black-meadow-040d15503.1.azurestaticapps.net/quiz/5
+https://black-meadow-040d15503.1.azurestaticapps.net/quiz/6
+https://www.bbc.co.uk/bitesize/guides/zwsbwmn/revision/1
+https://wikipedia.org/wiki/Pulse-width_modulation
+https://wikipedia.org/wiki/Revolutions_per_minute
+https://wikipedia.org/wiki/Light-emitting_diode
+https://img.youtube.com/vi/Lqalu1v6aF4/0.jpg
+https://img.youtube.com/vi/qR3ekcMlLWA/0.jpg
+http://thinglearn.jenlooper.com/curriculum/
+https://wikipedia.org/wiki/Potentiometer
+https://wikipedia.org/wiki/Up_to_eleven
+https://wikipedia.org/wiki/Duty_cycle
+https://wikipedia.org/wiki/Thermistor
+https://wikipedia.org/wiki/Voltage
+https://youtu.be/Lqalu1v6aF4
+https://youtu.be/qR3ekcMlLWA
+https://github.com/nitya
+0000000100101100
+analogRead
+```

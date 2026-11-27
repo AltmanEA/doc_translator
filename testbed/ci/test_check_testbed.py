@@ -70,7 +70,9 @@ def _mkpair(root: Path, name: str, *,
             directions: list[str] | None = None,
             add_glossary: bool = False,
             add_notes_terms: bool = True,
-            add_notes_difficulties: bool = True):
+            add_notes_difficulties: bool = True,
+            add_notes_invariants: bool = True,
+            notes_invariants: list[str] | None = None):
     """Создать каталог пары и вернуть (row_str, pair_dir).
 
     Возвращает:
@@ -99,6 +101,15 @@ def _mkpair(root: Path, name: str, *,
     if add_notes_difficulties:
         lines.append("## Трудные места")
         lines.append("- id: NM-01 | ожидание: не-перевод | описание: тест")
+        lines.append("")
+    if add_notes_invariants:
+        lines.append("## Что должен сохранить перевод")
+        lines.append("")
+        lines.append("```invariants")
+        invs = notes_invariants if notes_invariants is not None else ["text"]
+        for s in invs:
+            lines.append(s)
+        lines.append("```")
         lines.append("")
     if add_notes_terms:
         lines.append("## Термины")
@@ -350,6 +361,67 @@ class TestCheckNotes:
         (pdir2 / "NOTES.md").unlink(missing_ok=True)
         issues = check_notes(tmp_path)
         assert any("notes:" in i for i in issues), issues
+
+    def test_valid_notes_no_issues(self, tmp_path: Path):
+        """Строгий NOTES (трудные места + инварианты в оригинале) — зелёный."""
+        from testbed.ci.check_testbed import check_notes
+
+        r1, _ = _mkpair(tmp_path, "goodpair",
+                        ru=True, en=True,
+                        no_reference=0,
+                        directions=["ru2en", "en2ru"],
+                        add_glossary=False)
+        _build_polygon(tmp_path, [r1])
+        assert check_notes(tmp_path) == []
+
+    def test_free_form_difficulties_are_rejected(self, tmp_path: Path):
+        """Свободный формат «1. **термин**: …» больше не принимается:
+        parse_difficulties даёт 0 → гейт красный (регрессия C_na-полигона,
+        EVAL_IMPROVEMENT_PLAN §2.3)."""
+        from testbed.ci.check_testbed import check_notes
+
+        r1, pdir = _mkpair(tmp_path, "freeform",
+                           ru=True, en=True,
+                           no_reference=0,
+                           directions=["ru2en", "en2ru"],
+                           add_glossary=False,
+                           add_notes_difficulties=False)
+        _build_polygon(tmp_path, [r1])
+        nf = pdir / "NOTES.md"
+        t = nf.read_text(encoding="utf-8")
+        t += "## Трудные места\n\n1. **термин**: свободное описание\n"
+        nf.write_text(t, encoding="utf-8")
+        issues = check_notes(tmp_path)
+        assert any("parse_difficulties вернул 0" in i for i in issues), issues
+
+    def test_empty_invariants_block_is_rejected(self, tmp_path: Path):
+        """Пустой ```invariants → гейт красный (notes_lines гейта I мёртв)."""
+        from testbed.ci.check_testbed import check_notes
+
+        r1, _ = _mkpair(tmp_path, "noinv",
+                        ru=True, en=True,
+                        no_reference=0,
+                        directions=["ru2en", "en2ru"],
+                        add_glossary=False,
+                        add_notes_invariants=False)
+        _build_polygon(tmp_path, [r1])
+        issues = check_notes(tmp_path)
+        assert any("parse_invariant_lines вернул 0" in i for i in issues), issues
+
+    def test_invariant_absent_from_originals_is_rejected(self, tmp_path: Path):
+        """Инвариант, которого нет в оригиналах, — красный: на реальном
+        прогоне он дал бы ложный FAIL гейта I (§5.1)."""
+        from testbed.ci.check_testbed import check_notes
+
+        r1, _ = _mkpair(tmp_path, "badinv",
+                        ru=True, en=True,
+                        no_reference=0,
+                        directions=["ru2en", "en2ru"],
+                        add_glossary=False,
+                        notes_invariants=["SUCH STRING NOT IN ORIGINALS"])
+        _build_polygon(tmp_path, [r1])
+        issues = check_notes(tmp_path)
+        assert any("инвариант отсутствует в оригинале" in i for i in issues), issues
 
 
 # ===================================================================

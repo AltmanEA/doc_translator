@@ -53,17 +53,44 @@ en: 9978 байт, 171 строка, слов~1298; ru: 14912 байт, 182 ст
 
 ## Трудные места
 
-1. **base64 ≠ encryption**: `it is base64 encoded, but base64 is a reversible encoding` → переведено верно: «он кодируется в base64, однако base64 — это обратимое кодирование». Переводчик правильно разграничил шифрование и кодирование.
-2. **clear text**: `as clear text` → «в виде открытого текста» — верный технический перевод, НЕ «чистый текст».
-3. **Модальность**: `the basic authentication scheme should not be used` → «базовая аутентификация не должна использоваться» — SHOULD NOT переведён корректно как запрещение/нереккомендация.
-4. **.htpasswd хэши**: `$apr1$ZjTqBB3f$IF9gdYAGlMrs2fuINjHsz.` — пример из оригинала, сохранён точно.
-5. **Deprecated URLs**: `https://username:password@www.example.com/` — не трогать, устаревший паттерн.
+- id: NM-01 | ожидание: не-перевод | описание: **base64 ≠ encryption**: `it is base64 encoded, but base64 is a reversible encoding` → переведено верно: «он кодируется в base64, однако base64 — это обратимое кодирование». Переводчик правильно разграничил шифрование и кодирование.
+- id: NM-02 | ожидание: перевод | описание: **clear text**: `as clear text` → «в виде открытого текста» — верный технический перевод, НЕ «чистый текст».
+- id: NM-03 | ожидание: перевод | описание: **Модальность**: `the basic authentication scheme should not be used` → «базовая аутентификация не должна использоваться» — SHOULD NOT переведён корректно как запрещение/нереккомендация.
+- id: NM-04 | ожидание: не-перевод | описание: **.htpasswd хэши**: `$apr1$ZjTqBB3f$IF9gdYAGlMrs2fuINjHsz.` — пример из оригинала, сохранён точно.
+- id: NM-05 | ожидание: не-перевод | описание: **Deprecated URLs**: `https://username:password@www.example.com/` — не трогать, устаревший паттерн.
 
 ## Что должен сохранить перевод
 
-- Строки конфигурации Apache (.htaccess, .htpasswd) — точно.
-- Строки Nginx (`auth_basic "..."`, `auth_basic_user_file ...`) — точно.
-- Командная строка `https://username:password@www.example.com/` — точно.
-- Имена заголовков: `WWW-Authenticate`, `Proxy-Authenticate`, `Authorization`, `Proxy-Authorization`.
-- Коды ответа: `401 Unauthorized`, `403 Forbidden`, `407 Proxy Authentication Required`.
-- Числовые значения RFC: 7235, 7617, 6750, 7616, 7486, 8120, 7804, 8292, 4559.
+```invariants
+https://httpd.apache.org/docs/2.4/misc/password_encryptions.html
+https://www.iana.org/assignments/http-authschemes
+https://username:password@www.example.com/
+{{HTTPHeader("Proxy-Authorization")}}
+{{HTTPHeader("Proxy-Authenticate")}}
+{{HTTPHeader("WWW-Authenticate")}}
+{{HTTPHeader("Authorization")}}
+Proxy Authentication Required
+https://bugzil.la/1419658
+https://bugzil.la/1423146
+{{HTTPStatus("401")}}
+{{HTTPStatus("403")}}
+{{HTTPStatus("404")}}
+{{HTTPStatus("407")}}
+auth_basic_user_file
+{{RFC("7235")}}
+<credentials>
+{{rfc(6750)}}
+{{rfc(7486)}}
+{{rfc(7616)}}
+{{rfc(7617)}}
+Unauthorized
+ISO-8859-1
+.htaccess
+.htpasswd
+Forbidden
+Not Found
+<realm>
+<type>
+utf-8
+.ht*
+```

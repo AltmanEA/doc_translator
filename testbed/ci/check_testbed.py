@@ -31,7 +31,7 @@ from testbed.eval.manifest import (
 )
 from testbed.eval.batch import SMOKE_MATRIX
 from testbed.eval.glossary_parse import parse_file, parse_terms_section
-from testbed.eval.parse_notes import parse_difficulties
+from testbed.eval.parse_notes import parse_difficulties, parse_invariant_lines
 
 
 # ===================================================================
@@ -217,11 +217,17 @@ def check_glossary_tsv(repo_root: str | Path) -> list[str]:
 
 
 def check_notes(repo_root: str | Path) -> list[str]:
-    """Проверить NOTES.md для каждой пары.
+    """Проверить NOTES.md для каждой пары (§9, §5.1, Прил. B).
 
     - NOTES.md существует;
     - parse_terms_section(NOTES) не бросает;
-    - parse_difficulties(NOTES) не бросает.
+    - parse_difficulties(NOTES) не бросает И даёт >=1 пункт
+      (молчаливый C_na на паре с явными трудными местами — ошибка приёмки
+      полигона, EVAL_IMPROVEMENT_PLAN §2.3);
+    - parse_invariant_lines(NOTES) не бросает И даёт >=1 строку;
+    - каждая строка ```invariants побайтово присутствует в непустых
+      оригиналах пары (иначе гейт I даст ложный FAIL на реальном прогоне,
+      §5.1 — точное присутствие).
 
     Проблема — строка с префиксом «notes: ».
     """
@@ -250,12 +256,47 @@ def check_notes(repo_root: str | Path) -> list[str]:
                 f"parse_terms_section бросил: {exc}"
             )
         try:
-            parse_difficulties(text)
+            diffs = parse_difficulties(text)
         except Exception as exc:
             issues.append(
                 f"notes: {row.domain}/{row.pair}: "
                 f"parse_difficulties бросил: {exc}"
             )
+            diffs = None
+        if diffs is not None and len(diffs) < 1:
+            issues.append(
+                f"notes: {row.domain}/{row.pair}: "
+                f"parse_difficulties вернул 0 пунктов (блок C молча мёртв)"
+            )
+        try:
+            invs = parse_invariant_lines(text)
+        except Exception as exc:
+            issues.append(
+                f"notes: {row.domain}/{row.pair}: "
+                f"parse_invariant_lines бросил: {exc}"
+            )
+            invs = None
+        if invs is not None and len(invs) < 1:
+            issues.append(
+                f"notes: {row.domain}/{row.pair}: "
+                f"parse_invariant_lines вернул 0 строк (notes_lines гейта I мёртв)"
+            )
+        # Побайтовое присутствие каждой инвариант-строки в непустых оригиналах
+        if invs:
+            from testbed.eval.invariants import normalize
+            norms = []
+            for lang in ("en", "ru"):
+                lf = base / f"{lang}.md"
+                if lf.is_file():
+                    lt = lf.read_text(encoding="utf-8")
+                    if lt.strip():
+                        norms.append(normalize(lt))
+            for s in invs:
+                if norms and not all(s in n for n in norms):
+                    issues.append(
+                        f"notes: {row.domain}/{row.pair}: "
+                        f"инвариант отсутствует в оригинале(ах): {s[:50]!r}"
+                    )
 
     return issues
 

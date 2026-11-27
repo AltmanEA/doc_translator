@@ -164,8 +164,11 @@ class TestAntiUsed:
 
 class TestRussianForms:
     def test_russian_forms_count(self):
-        # 'сделал коммита' + 'два коммита', src='коммит' -> n_e=2
-        base = build_reference_base(_make_gloss(_single_row("коммит", "commit")))
+        # Запись хранится в ориентации en→ru ('commit' → 'коммит'); при
+        # ru2en поверхностью оригинала служит tgt (находка тестового
+        # прогона 2026-11-27, EVAL_IMPROVEMENT_PLAN §1.1).
+        # 'сделал коммита' + 'два коммита' -> n_e=2
+        base = build_reference_base(_make_gloss(_single_row("commit", "коммит")))
         source = "сделал коммита и два коммита"
         result = compute_T(
             source_text=source,
@@ -175,6 +178,93 @@ class TestRussianForms:
         )
         entry = result["entries"][0]
         assert entry["n"] == 2, f"n={entry['n']}"
+        assert entry["c"] == 1
+        assert entry["src"] == "коммит"
+
+
+# ═══════════════════ Тест 6b: симметрия направлений ═══════════════════
+
+class TestDirectionSymmetry:
+    """Один и тот же глоссарий (хранится en→ru), зеркальные прогоны
+    дают сопоставимые T. Регрессия на баг ориентации (план §1.1): раньше
+    для ru2en английские поверхности искали в русском оригинале → T=0.0
+    при P=R=0 на терминологически чистом переводе."""
+
+    GLOSS = _make_gloss([
+        _gloss_row("pull request", "запрос на слияние"),
+        _gloss_row("commit", "коммит", src_alts="commits"),
+        _gloss_row("branch", "ветка"),
+    ])
+
+    def test_mirror_runs_same_T(self):
+        base = build_reference_base(self.GLOSS)
+        en = "the pull request and the commit updated every branch"
+        ru = "запрос на слияние и коммит обновили каждую ветку"
+
+        f = compute_T(en, ru, "en2ru", base)
+        r = compute_T(ru, en, "ru2en", base)
+
+        assert f["T_na"] is False and r["T_na"] is False
+        assert is_close(f["T"], 1.0)
+        assert is_close(r["T"], 1.0), f"зеркальный ru2en T={r['T']}, entries={r['entries']}"
+        assert f["TP"] == r["TP"] == 3
+        assert f["FP"] == r["FP"] == 0
+        assert f["FN"] == r["FN"] == 0
+
+    def test_ru2en_missing_canonical_is_low_not_garbage(self):
+        # Термины в русском оригинале есть, канона в переводе нет:
+        # n_e считаются по РУССКИМ поверхностям (не по английским, как раньше)
+        base = build_reference_base(self.GLOSS)
+        ru = "запрос на слияние и коммит обновили каждую ветку"
+        r = compute_T(ru, "the thing updated everything", "ru2en", base)
+        assert r["T"] == 0.0
+        assert r["TP"] == 0 and r["FN"] == 3
+        srcs = {e["src"] for e in r["entries"]}
+        assert srcs == {"запрос на слияние", "коммит", "ветка"}
+
+    def test_ru2en_uses_alt_sides_symmetrically(self):
+        # alts — варианты ПЕРЕВОДА (ru), src_alts — варианты ТЕРМИНА (en)
+        # (контракт glossary_parse). Для ru2en оригинал RU → его поверхностями
+        # служат tgt ∪ alts; перевод EN → src ∪ src_alts.
+        base = build_reference_base(_make_gloss([
+            _gloss_row("commit", "коммит", alts="коммитик", src_alts="commits")
+        ]))
+        r = compute_T(
+            "сделали коммитик вчера",
+            "did commits yesterday",
+            "ru2en",
+            base,
+        )
+        entry = r["entries"][0]
+        assert entry["n"] == 1 and entry["c"] == 1
+        assert is_close(r["T"], 1.0)
+
+    def test_ru2en_ignores_anti(self):
+        # anti — не-переводы русской стороны (для en→ru); в английском
+        # переводе их искать бессмысленно → w_e=0 даже при вхождении
+        base = build_reference_base(_make_gloss([
+            _gloss_row("request", "запрос", anti="запросы")
+        ]))
+        r = compute_T("вижу запрос", "I see requests", "ru2en", base)
+        assert r["term_fp_anti"] == 0
+        entry = r["entries"][0]
+        assert entry["w"] == 0
+
+    def test_ru2en_renderings_keyed_by_source_side(self):
+        # Ключ ## Renderings — «точная форма оригинала» (контракт
+        # decisions.md): для ru2en это русская форма.
+        base = build_reference_base(_make_gloss(_single_row("commit", "коммит")))
+        r = compute_T(
+            "сделали коммит вчера",
+            "did commitmystification yesterday",
+            "ru2en",
+            base,
+            renderings={"коммит": ["commitmystification"]},
+        )
+        assert r["term_fp_declared"] == 1
+        assert r["FP"] == 1
+        assert r["TP"] == 0
+
 
 
 # ═══════════════════ Тест 7: EN plurals ═══════════════════

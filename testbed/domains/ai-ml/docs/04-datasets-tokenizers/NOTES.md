@@ -35,16 +35,43 @@
 
 ## Трудные места
 
-1. **padding / truncation**: термины токенизации — «заполнение» / «усечение»; в коде сохраняются на английском.
-2. **bos_token_id / eos_token_id**: специальные токены начала/конца.
-3. **attention mask**: важная концепция трансформеров.
-4. **convert_ids_to_tokens()**: метод токенизатора.
-5. **batching / batch encoding**: параметр `return_tensors="pt"` / `"tf"`.
-6. **add_prefix_space**: специфический параметр токенизатора GPT/Bart.
+- id: NM-01 | ожидание: перевод | описание: **padding / truncation**: термины токенизации — «заполнение» / «усечение»; в коде сохраняются на английском.
+- id: NM-02 | ожидание: перевод | описание: **bos_token_id / eos_token_id**: специальные токены начала/конца.
+- id: NM-03 | ожидание: перевод | описание: **attention mask**: важная концепция трансформеров.
+- id: NM-04 | ожидание: перевод | описание: **convert_ids_to_tokens()**: метод токенизатора.
+- id: NM-05 | ожидание: не-перевод | описание: **batching / batch encoding**: параметр `return_tensors="pt"` / `"tf"`.
+- id: NM-06 | ожидание: перевод | описание: **add_prefix_space**: специфический параметр токенизатора GPT/Bart.
 
 ## Что должен сохранить перевод
 
-- Полностью весь код в блоках ```py и ```python — каждый символ, включая оба набора для PT и TF в RU.
-- Все URI в ссылках (архив ACL, Hugging Face datasets, примеры).
-- Имена параметров API: `from_pretrained()`, `__call__()`, `padding=True`, `truncation=True`.
-- Все YouTube видео ID — все ссылки совпадают.
+```invariants
+https://huggingface.co/docs/datasets/package_reference/main_classes#datasets.Dataset.map
+https://www.aclweb.org/anthology/I05-5002.pdf
+https://huggingface.co/docs/datasets/loading
+https://github.com/huggingface/tokenizers
+[CLS] sentence1 [SEP] sentence2 [SEP]
+https://huggingface.co/datasets
+<Youtube id="0u3ioSwev3s"/>
+<Youtube id="7q5NyFT8REg"/>
+<Youtube id="_BZearw7f0w"/>
+https://gluebenchmark.com/
+https://arrow.apache.org/
+DataCollatorWithPadding
+raw_train_dataset
+tokenize_function
+attention_mask
+not_equivalent
+token_type_ids
+Dataset.map()
+data_collator
+batched=True
+raw_datasets
+DatasetDict
+ClassLabel
+DataLoader
+input_ids
+num_proc
+HF_HOME
+[!TIP]
+,
+```

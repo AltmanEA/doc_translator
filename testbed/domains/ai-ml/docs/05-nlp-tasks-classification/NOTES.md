@@ -29,18 +29,111 @@
 
 ## Трудные места
 
-1. **Named Entity Recognition (NER)**: общепринятый термин — «распознавание именованных сущностей», часто сокращают до NER.
-2. **Part-of-speech tagging (POS)**: «морфологическая разметка» / «синтаксическая тегировка».
-3. **Chunking**: «выделение фраз/токенов» — специфический термин.
-4. **B-/I-/O-labels**: `B-PER`, `I-ORG` и т.д. — остаются без перевода.
-5. **Data collation / DataCollatorForTokenClassification**: термин ML — «коллация данных» / сохраняется английское имя класса.
-6. **seqeval**: название библиотеки метрик.
-7. **aggregation_strategy="simple"**: параметр pipeline token-classification.
+- id: NM-01 | ожидание: перевод | описание: **Named Entity Recognition (NER)**: общепринятый термин — «распознавание именованных сущностей», часто сокращают до NER.
+- id: NM-02 | ожидание: перевод | описание: **Part-of-speech tagging (POS)**: «морфологическая разметка» / «синтаксическая тегировка».
+- id: NM-03 | ожидание: перевод | описание: **Chunking**: «выделение фраз/токенов» — специфический термин.
+- id: NM-04 | ожидание: не-перевод | описание: **B-/I-/O-labels**: `B-PER`, `I-ORG` и т.д. — остаются без перевода.
+- id: NM-05 | ожидание: перевод | описание: **Data collation / DataCollatorForTokenClassification**: термин ML — «коллация данных» / сохраняется английское имя класса.
+- id: NM-06 | ожидание: перевод | описание: **seqeval**: название библиотеки метрик.
+- id: NM-07 | ожидание: перевод | описание: **aggregation_strategy="simple"**: параметр pipeline token-classification.
 
 ## Что должен сохранить перевод
 
-- Полностью весь код в блоках ```py — каждый символ.
-- Все URI: ссылки на датасет conll2003, модель bert-finetuned-ner, arxiv.
-- Все YouTube видео ID.
-- Выводы моделей: `tensor([[-100, 3, 0, ...]])`, результаты metric.compute().
-- Имена классов: `AutoModelForTokenClassification`, `DataCollatorForTokenClassification`, `PushToHubCallback`.
+```invariants
+<iframe src="https://course-demos-bert-finetuned-ner.hf.space" frameBorder="0" height="350" title="Gradio app" class="block dark:hidden container p-0 flex-grow space-iframe" allow="accelerometer; ambient-light-sensor; autoplay; battery; camera; document-domain; encrypted-media; fullscreen; geolocation; gyroscope; layout-animations; legacy-image-formats; magnetometer; microphone; midi; oversized-images; payment; picture-in-picture; publickey-credentials-get; sync-xhr; usb; vr ; wake-lock; xr-spatial-tracking" sandbox="allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts allow-downloads">
+<CourseFloatingBanner chapter={7}
+  classNames="absolute z-10 right-0 top-0"
+  notebooks={[
+    {label: "Google Colab", value: "https://colab.research.google.com/github/huggingface/notebooks/blob/master/course/en/chapter7/section2_pt.ipynb"},
+    {label: "Aws Studio", value: "https://studiolab.sagemaker.aws/import/github/huggingface/notebooks/blob/master/course/en/chapter7/section2_pt.ipynb"},
+]} />
+<CourseFloatingBanner chapter={7}
+  classNames="absolute z-10 right-0 top-0"
+  notebooks={[
+    {label: "Google Colab", value: "https://colab.research.google.com/github/huggingface/notebooks/blob/master/course/en/chapter7/section2_tf.ipynb"},
+    {label: "Aws Studio", value: "https://studiolab.sagemaker.aws/import/github/huggingface/notebooks/blob/master/course/en/chapter7/section2_tf.ipynb"},
+]} />
+<img class="hidden dark:block lg:w-3/5" src="https://huggingface.co/datasets/huggingface-course/documentation-images/resolve/main/en/chapter7/model-eval-bert-finetuned-ner-dark.png" alt="One-hot encoded labels for question answering."/>
+<img class="block dark:hidden lg:w-3/5" src="https://huggingface.co/datasets/huggingface-course/documentation-images/resolve/main/en/chapter7/model-eval-bert-finetuned-ner.png" alt="One-hot encoded labels for question answering."/>
+https://huggingface.co/huggingface-course/bert-finetuned-ner?text=My+name+is+Sylvain+and+I+work+at+Hugging+Face+in+Brooklyn
+https://huggingface.co/transformers/main_classes/data_collator.html#datacollatorfortokenclassification
+https://huggingface.co/sgugger/bert-finetuned-ner/commit/26ab21e5b1568f9afeccdaed2d8715f571d786ed'
+<a class="flex justify-center" href="/huggingface-course/bert-finetuned-ner">
+https://huggingface.co/huggingface-course/bert-finetuned-ner-accelerate
+https://huggingface.co/transformers/#supported-frameworks
+hub_model_id="huggingface-course/bert-finetuned-ner"
+TFAutoModelForTokenClassification.from_pretrained()
+"cool_huggingface_user/bert-finetuned-ner"
+https://huggingface.co/datasets/conll2003
+https://github.com/chakki-works/seqeval
+TFAutoModelForSequenceClassification
+DataCollatorForTokenClassification
+accelerator.pad_across_processes()
+<FrameworkSwitchCourse {fw} />
+https://huggingface.co/models
+"sgugger/bert-finetuned-ner"
+<Youtube id="iY2AZYdZAr0"/>
+<Youtube id="wVHdVlPScxA"/>
+accelerator.unwrap_model()
+align_labels_with_tokens()
+model.prepare_tf_dataset()
+is_split_into_words=True
+DataCollatorWithPadding
+accelerator.prepare()
+get_full_repo_name()
+accelerator.save()
+create_optimizer()
+metric.add_batch()
+repo.push_to_hub()
+PushToHubCallback
+TrainingArguments
+compute_metrics()
+save_pretrained()
+metric.compute()
+model_checkpoint
+push_to_hub=True
+train_dataloader
+Trainer.train()
+evaluate.load()
+model.predict()
+tf.data.Dataset
+to_tf_dataset()
+unwrapped_model
+blocking=False
+load_dataset()
+Dataset.map()
+postprocess()
+batched=True
+torch.save()
+model.fit()
+ner_feature
+ClassLabel
+DataLoader
+Repository
+[!WARNING]
+collate_fn
+num_labels
+output_dir
+word_ids()
+</iframe>
+compile()
+gather()
+id2label
+label2id
+is_fast
+B-MISC
+I-MISC
+[!TIP]
+AdamW
+B-LOC
+B-ORG
+B-PER
+I-LOC
+I-ORG
+I-PER
+[CLS]
+[SEP]
+##mb
+-100
+</a>
+```

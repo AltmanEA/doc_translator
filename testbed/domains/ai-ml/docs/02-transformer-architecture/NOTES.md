@@ -40,16 +40,52 @@
 
 ## Трудные места
 
-1. **Self-supervised learning**: термин ML. En строка 56: «self-supervised learning»; ru строка 43: «самостоятельного обучения (англ. self-supervised learning)».
-2. **zero-shot learning**: en строка 32, в ru строка 31 — `_zero-shot learning_` оставлено латиницей как в оригинале.
-3. **attention layer**: en строка 156: «attention layers»; ru строка 147: «слой внимания (англ. attention layer)». Параметр API `attention_mask` остаётся без перевода.
-4. **fine-tuning**: в ru используется преимущественно «дообучение» с пояснением `(англ. fine-tuning)` при первом упоминании (ru строка 100).
-5. **transfer learning / pretraining**: заголовок h2 EN: `## Transfer Learning`; ru: `## Трансферное обучение`. В тексте ru даются пояснения в скобках.
+- id: NM-01 | ожидание: перевод | описание: **Self-supervised learning**: термин ML. En строка 56: «self-supervised learning»; ru строка 43: «самостоятельного обучения (англ. self-supervised learning)».
+- id: NM-02 | ожидание: не-перевод | описание: **zero-shot learning**: en строка 32, в ru строка 31 — `_zero-shot learning_` оставлено латиницей как в оригинале.
+- id: NM-03 | ожидание: не-перевод | описание: **attention layer**: en строка 156: «attention layers»; ru строка 147: «слой внимания (англ. attention layer)». Параметр API `attention_mask` остаётся без перевода.
+- id: NM-04 | ожидание: не-перевод | описание: **fine-tuning**: в ru используется преимущественно «дообучение» с пояснением `(англ. fine-tuning)` при первом упоминании (ru строка 100).
+- id: NM-05 | ожидание: не-перевод | описание: **transfer learning / pretraining**: заголовок h2 EN: `## Transfer Learning`; ru: `## Трансферное обучение`. В тексте ru даются пояснения в скобках.
 
 ## Что должен сохранить перевод
 
-- Все URI: arxiv (`https://arxiv.org/abs/...`), huggingface.co/papers (`https://huggingface.co/papers/...`), cdn.openai.com (`https://cdn.openai.com/research-covers/...`), huggingface.co/datasets/... — все ссылки идентифицируемы в diff URL (en:32 уникальных, ru:29).
-- YouTube-видео ID: `ftWlj4FBHTg`, `BqqfQnyjmgg`, `H39Z_720T5s` — все три в обеих версиях.
-- `<CourseFloatingBanner chapter={1}>` блоки целиком — атрибуты identical.
-- Названия моделей: `bert-base-cased`, `DistilBERT`, `BART`, `SmolLM2`, `Gemma 2`, `Llama`, `Mistral`, `InstructGPT`, `GPT`, `GPT-2`, `GPT-3`, `T5`, `BERT`.
-- Имена параметров API в коде: `is_fast`, `from_pretrained()`.
+```invariants
+<img class="hidden dark:block" src="https://huggingface.co/datasets/huggingface-course/documentation-images/resolve/main/en/chapter1/causal_modeling-dark.svg" alt="Example of causal language modeling in which the next word from a sentence is predicted.">
+<img class="hidden dark:block" src="https://huggingface.co/datasets/huggingface-course/documentation-images/resolve/main/en/chapter1/masked_modeling-dark.svg" alt="Example of masked language modeling in which a masked word from a sentence is predicted.">
+<img class="block dark:hidden" src="https://huggingface.co/datasets/huggingface-course/documentation-images/resolve/main/en/chapter1/causal_modeling.svg" alt="Example of causal language modeling in which the next word from a sentence is predicted.">
+<img class="block dark:hidden" src="https://huggingface.co/datasets/huggingface-course/documentation-images/resolve/main/en/chapter1/masked_modeling.svg" alt="Example of masked language modeling in which a masked word from a sentence is predicted.">
+<img class="hidden dark:block" src="https://huggingface.co/datasets/huggingface-course/documentation-images/resolve/main/en/chapter1/finetuning-dark.svg" alt="The fine-tuning of a language model is cheaper than pretraining in both time and money.">
+<img class="block dark:hidden" src="https://huggingface.co/datasets/huggingface-course/documentation-images/resolve/main/en/chapter1/finetuning.svg" alt="The fine-tuning of a language model is cheaper than pretraining in both time and money.">
+<img class="hidden dark:block" src="https://huggingface.co/datasets/huggingface-course/documentation-images/resolve/main/en/chapter1/pretraining-dark.svg" alt="The pretraining of a language model is costly in both time and money.">
+<img class="block dark:hidden" src="https://huggingface.co/datasets/huggingface-course/documentation-images/resolve/main/en/chapter1/pretraining.svg" alt="The pretraining of a language model is costly in both time and money.">
+<img class="hidden dark:block" src="https://huggingface.co/datasets/huggingface-course/documentation-images/resolve/main/en/chapter1/carbon_footprint-dark.svg" alt="The carbon footprint of a large language model.">
+<img class="hidden dark:block" src="https://huggingface.co/datasets/huggingface-course/documentation-images/resolve/main/en/chapter1/transformers_chrono-dark.svg" alt="A brief chronology of Transformers models.">
+<img class="block dark:hidden" src="https://huggingface.co/datasets/huggingface-course/documentation-images/resolve/main/en/chapter1/carbon_footprint.svg" alt="The carbon footprint of a large language model.">
+<img class="block dark:hidden" src="https://huggingface.co/datasets/huggingface-course/documentation-images/resolve/main/en/chapter1/transformers_chrono.svg" alt="A brief chronology of Transformers models.">
+<img class="hidden dark:block" src="https://huggingface.co/datasets/huggingface-course/documentation-images/resolve/main/en/chapter1/transformers_blocks-dark.svg" alt="Architecture of a Transformers models">
+<img class="block dark:hidden" src="https://huggingface.co/datasets/huggingface-course/documentation-images/resolve/main/en/chapter1/transformers_blocks.svg" alt="Architecture of a Transformers models">
+<img class="hidden dark:block" src="https://huggingface.co/datasets/huggingface-course/documentation-images/resolve/main/en/chapter1/transformers-dark.svg" alt="Architecture of a Transformers models">
+<img src="https://huggingface.co/datasets/huggingface-course/documentation-images/resolve/main/en/chapter1/model_parameters.png" alt="Number of parameters of recent Transformers models" width="90%">
+<img class="block dark:hidden" src="https://huggingface.co/datasets/huggingface-course/documentation-images/resolve/main/en/chapter1/transformers.svg" alt="Architecture of a Transformers models">
+https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf
+https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf
+<CourseFloatingBanner
+    chapter={1}
+    classNames="absolute z-10 right-0 top-0"
+/>
+https://huggingface.co/blog/carbon-emissions-on-the-hub
+https://huggingface.co/docs/hub/model-cards-co2
+<div class="flex justify-center">
+https://arxiv.org/abs/1706.03762
+https://arxiv.org/abs/1810.04805
+https://mlco2.github.io/impact/
+<Youtube id="BqqfQnyjmgg" />
+<Youtube id="H39Z_720T5s" />
+<Youtube id="ftWlj4FBHTg"/>
+https://codecarbon.io/
+bert-base-cased
+emissions.csv
+DistilBERT
+</div>
+GPT-2
+GPT-3
+```

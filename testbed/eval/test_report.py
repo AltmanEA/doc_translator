@@ -145,7 +145,10 @@ class TestComputeAggregatesEmpty:
         assert agg["qi_diag_mean"] is None
         assert agg["verdict_shares"] == {"PASS": 0.0, "WEAK": 0.0, "FAIL": 0.0}
         assert agg["fails"] == []
-        assert agg["flags"] == {"T_na": [], "B_na": [], "C_na": [], "low_n": [], "unaccounted": []}
+        assert agg["flags"] == {
+            "T_na": [], "B_na": [], "C_na": [], "low_n": [],
+            "unaccounted": [], "judge_unresolved": [],
+        }
         assert agg["qi_deg"] == []
         assert agg["qi_deg_mean"] is None
         assert agg["defects"] == []
@@ -238,6 +241,47 @@ class TestComputeAggregatesFlags:
         assert set(agg["flags"]["low_n"]) == {"run-low"}
         assert set(agg["flags"]["unaccounted"]) == {"run-ua"}
         assert agg["flags"]["T_na"] == []
+        assert agg["flags"]["judge_unresolved"] == []
+
+
+class TestComputeAggregatesJudgeUnresolved:
+    """Тест 5б: сигнал неразрешённости цитат судьи (план п.7 / SPEC §7)."""
+
+    def test_high_share_flagged_even_when_pass(self):
+        """share выше порога 0.20 → в пометках, даже при PASS (кейс §3.3)."""
+        reps = [_fm(valid=True, verdict="PASS", judge_unresolved_share=1.0,
+                    run_id="run-huge-share")]
+        agg = compute_aggregates(reps)
+        assert len(agg["flags"]["judge_unresolved"]) == 1
+        assert "run-huge-share" in agg["flags"]["judge_unresolved"][0]
+        assert "1.00" in agg["flags"]["judge_unresolved"][0]
+
+    def test_share_within_threshold_not_flagged(self):
+        """share ровно на пороге (0.20) — не выше → не флагуется (строгое >)."""
+        reps = [_fm(judge_unresolved_share=0.20, run_id="run-edge")]
+        agg = compute_aggregates(reps)
+        assert agg["flags"]["judge_unresolved"] == []
+
+    def test_share_above_threshold_flagged(self):
+        reps = [_fm(judge_unresolved_share=0.25, run_id="run-above")]
+        agg = compute_aggregates(reps)
+        assert len(agg["flags"]["judge_unresolved"]) == 1
+
+
+class TestComputeAggregatesFailReasons:
+    """Тест 5в: fails содержат список fail_reasons (ред. 1.4) с fallback."""
+
+    def test_list_preferred(self):
+        reps = [_fm_fail_verdict(fail_reason="invariants",
+                                 fail_reasons=["invariants", "judge_unresolved"])]
+        agg = compute_aggregates(reps)
+        assert agg["fails"][0]["fail_reasons"] == ["invariants", "judge_unresolved"]
+
+    def test_scalar_fallback_for_old_grade(self):
+        """Старый grade.md (ред. 1.3, без fail_reasons) → список из скаляра."""
+        reps = [_fm_fail_verdict(fail_reason="qi")]
+        agg = compute_aggregates(reps)
+        assert agg["fails"][0]["fail_reasons"] == ["qi"]
 
 
 class TestComputeAggregatesDefects:

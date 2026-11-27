@@ -16,23 +16,33 @@
 
 ## Трудные места
 
-**Выводы и их обозначения:** RX, TX, D0, D1, D18–D19 — не переводить. Пин назван «вывод», но это pin/контакт, а не lead физического компонента.
-
-**Аббревиатуры:** UART, USART, CDC, RS-232, USB, baud rate — в русском тексте оставлены латиницей при первом упоминании, затем дано пояснение («скорость связи»).
-
-**Именованные функции:** `begin()`, `end()`, `available()`, `read()`, `peek()`, `print()`, `println()`, `write()`, `flush()` — имена методов объекта Serial. Не переводить.
-
-**Омонимы:**
-- **вывод** — pin платы vs вывод данных (TX). Контекст определяет значение.
-- **порт** — serial port (UART) vs physical pin.
-
-**Табличные значения:** Номера выводов (15–19) — точное соответствие обязательно.
+- id: NM-01 | ожидание: перевод | описание: **вывод** — pin платы vs вывод данных (TX). Контекст определяет значение.
+- id: NM-02 | ожидание: перевод | описание: **порт** — serial port (UART) vs physical pin.
 
 ## Что должен сохранить перевод
 
-1. Все имена пинов (`D0`, `D1`, `D14`–`D19`), портов (`Serial`, `Serial1`, `Serial2`, `Serial3`).
-2. Аббревиатуры протоколов (`UART`, `USART`, `CDC`, `RS-232`, `USB`).
-3. Имя интерфейса — **Serial**.
-4. Название кнопки IDE — **Serial Monitor**.
-5. Названия плат — `Arduino Mega`, `Leonardo`, `Due`, `UNO R4`, `GIGA R1`.
-6. Термин `baud rate` — допустимо оставить латиницей или перевести как «скорость передачи данных».
+```invariants
+https://docs.arduino.cc/tutorials/nano-esp32/cheat-sheet/#uart[this
+https://www.arduino.cc/en/Tutorial/ReadASCIIString[ReadASCIIString^
+https://www.arduino.cc/en/Tutorial/SerialCallResponseASCII[Serial
+https://www.arduino.cc/en/Tutorial/SerialCallResponse[Serial
+https://www.arduino.cc/en/Tutorial/PhysicalPixel[Physical
+https://www.arduino.cc/en/Tutorial/ASCIITable[ASCII
+https://www.arduino.cc/en/Tutorial/Dimmer[Dimmer^
+https://www.arduino.cc/en/Tutorial/Graph[Graph^
+baud rate
+Leonardo
+GIGA R1
+Serial0
+Serial1
+Serial2
+Serial3
+begin()
+UNO R4
+USART
+UART
+Due
+RX0
+TX0
+USB
+```

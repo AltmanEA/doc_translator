@@ -27,23 +27,28 @@
 
 ## Трудные места
 
-1. **locale / локаль**: термин обозначает языковой стандарт (язык + регион). Не путать с locale как «местоположение» или «локальное окружение». В JS — строка вроде `"de"`, `"sv"`, `"en-US"`.
-2. **collation / сортировка, правило сортировки**: термин порядка сравнения строк с учётом языка. От лат. *collatio* — сопоставление.
-3. **collator / коллактор**: объект `Intl.Collator`. Термин не переводится дословно, часто остаётся как «коллактор».
-4. **caseFirst / case sensitive**: параметры конфигурации Intl API. `caseFirst: "upper"` означает, что заглавные обрабатываются до строчных. Флаг параметра — идентификатор, не переводить.
-5. **sensitivity**: параметр Intl, определяющий уровень чувствительности сравнения (`"base"`, `"accent"`, `"case"`, `"variant"`). Технический термин, не «чувствительность» в бытовом смысле.
-6. **compare function / функция сравнения**: колбек, используемый для сортировки. Возвращает -1, 0, или 1. Метод `.compare()` — не переводить.
-7. **instance property / свойство экземпляра**: свойство каждого конкретного объекта Collator, определённое на прототипе класса.
-8. **Static methods / Статические методы**: метод, вызываемый на самом классе `Intl.Collator`, а не на экземпляре.
-9. **fallback locales / резервные локали**: механизм подмены локали, если требуемая не поддерживается.
+- id: NM-01 | ожидание: не-перевод | описание: **locale / локаль**: термин обозначает языковой стандарт (язык + регион). Не путать с locale как «местоположение» или «локальное окружение». В JS — строка вроде `"de"`, `"sv"`, `"en-US"`.
+- id: NM-02 | ожидание: перевод | описание: **collation / сортировка, правило сортировки**: термин порядка сравнения строк с учётом языка. От лат. *collatio* — сопоставление.
+- id: NM-03 | ожидание: не-перевод | описание: **collator / коллактор**: объект `Intl.Collator`. Термин не переводится дословно, часто остаётся как «коллактор».
+- id: NM-04 | ожидание: не-перевод | описание: **caseFirst / case sensitive**: параметры конфигурации Intl API. `caseFirst: "upper"` означает, что заглавные обрабатываются до строчных. Флаг параметра — идентификатор, не переводить.
+- id: NM-05 | ожидание: не-перевод | описание: **sensitivity**: параметр Intl, определяющий уровень чувствительности сравнения (`"base"`, `"accent"`, `"case"`, `"variant"`). Технический термин, не «чувствительность» в бытовом смысле.
+- id: NM-06 | ожидание: не-перевод | описание: **compare function / функция сравнения**: колбек, используемый для сортировки. Возвращает -1, 0, или 1. Метод `.compare()` — не переводить.
+- id: NM-07 | ожидание: перевод | описание: **instance property / свойство экземпляра**: свойство каждого конкретного объекта Collator, определённое на прототипе класса.
+- id: NM-08 | ожидание: не-перевод | описание: **Static methods / Статические методы**: метод, вызываемый на самом классе `Intl.Collator`, а не на экземпляре.
+- id: NM-09 | ожидание: перевод | описание: **fallback locales / резервные локали**: механизм подмены локали, если требуемая не поддерживается.
 
 ## Что должен сохранить перевод
 
-- Полностью все блоки кода ```js ... ```` — каждый символ, включая `new Intl.Collator("de").compare`, `{ caseFirst: "upper" }`, `{ sensitivity: "base" }`.
-- Все имена переменных и значений параметров: `de`, `sv`, `"upper"`, `"base"`, `"a"`, `"ä"`, `"c"`, `"z"`, `"Z"`, `"Intl.Collator"`.
-- Все pazuuls-маркеры `{{InteractiveExample(...)}}`, `{{JSRef}}`, `{{jsxref("Intl/Collator/Collator", "Intl.Collator()")}}`, `{{jsxref("Object/constructor", "Intl.Collator.prototype.constructor")}}`, `{{Specifications}}`, `{{Compat}}` — оставить без изменений.
-- Внутреннее свойство `@@toStringTag` (RU версия) — НЕ заменять на `[Symbol.toStringTag]` — это точная запись из ru.md.
-- Относительные URL-ссылки: `/ru/docs/Web/JavaScript/Reference/Global_Objects/Symbol/toStringTag`.
-- Строковый результат `// -1 или другое отрицательное значение` — комментарий кода.
-- Текст meta-поля `l10n:` в RU frontmatter — служебная информация перевода.
-- Интерактивный пример `interactive-example` — содержимое между ```js interactive-example без изменений.
+```invariants
+{{jsxref("Intl/Collator/resolvedOptions", "Intl.Collator.prototype.resolvedOptions()")}}
+{{jsxref("Intl/Collator/supportedLocalesOf", "Intl.Collator.supportedLocalesOf()")}}
+{{jsxref("Intl/Collator/compare", "Intl.Collator.prototype.compare()")}}
+{{jsxref("Object/constructor", "Intl.Collator.prototype.constructor")}}
+{{InteractiveExample("JavaScript Demo: Intl.Collator")}}
+{{jsxref("Intl/Collator/Collator", "Intl.Collator()")}}
+{{jsxref("Intl/Collator/Collator", "Intl.Collator")}}
+{{jsxref("Object.prototype.toString()")}}
+{{Specifications}}
+{{jsxref("Intl")}}
+{{Compat}}
+```

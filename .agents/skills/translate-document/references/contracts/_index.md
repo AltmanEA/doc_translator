@@ -16,4 +16,7 @@
 | Разбор | `parse.md` | `source` | `classified.md` |
 | Глоссарий | `glossary.md` | `classified.md`, `glossary` (опц.) | `decisions.md` |
 | Перевод | `translate.md` | `source`, `classified.md`, `decisions.md` | `translated.md` |
-| Проверка | `check.md` | `source`, `translated.md`, `classified.md`, `decisions.md` | `check-report.md` |
+| Проверка | `check.md` | `source`, `translated.md`, `classified.md`, `decisions.md`, `resume/translate.md` | `check-report.md` |
+
+Резюме каждого шага оркестратор сохраняет в `resume/<шаг>.md` (см. `../artifacts.md`);
+резюме перевода — машиночитаемое, его сверяет `tools/check_helper.py`.

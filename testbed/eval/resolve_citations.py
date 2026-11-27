@@ -83,8 +83,19 @@ def _read_source(path: str) -> list[str]:
 def resolve_source_span(source_lines: list[str], span: str) -> list[Location]:
     """Find every occurrence of *span* within *source_lines*.
 
-    Returns a sorted list of Locations (1-based, inclusive).
-    Supports both single-line and multi-line spans.
+    Returns a sorted de-duplicated list of Locations (1-based, inclusive).
+
+    Режим совпадения — **точное вхождение** (SPECIFICATION §5.3, «Lx-Ly по
+    точному вхождению»; находка тестового прогона 2026-11-27, план §1.2):
+    цитата судьи — дословная подстрока файла, а не обязательно целая строка.
+
+    * Однострочный спан: совпадает каждая строка, содержащая его как
+      подстроку.
+    * Многострочный спан: окно по строкам, где первая и последняя строки
+      спана входят в соответствующие строки файла, а средний — совпадает
+      посрочно целиком. Цитата из целых строк (как предписывает b_prompt)
+      остаётся частным случаем такого окна.
+
     An empty span returns an empty list (no valid citation).
     """
     if not span:
@@ -94,21 +105,23 @@ def resolve_source_span(source_lines: list[str], span: str) -> list[Location]:
     span_len = len(lines)
 
     if span_len == 1:
-        # Single-line span: exact match against individual lines.
-        targets: list[Location] = []
+        # Single-line span: every line containing it as a substring.
         needle = lines[0]
-        for idx, line in enumerate(source_lines, start=1):
-            if line == needle:
-                targets.append(Location(start=idx, end=idx))
-        return targets
+        return [Location(start=idx, end=idx)
+                for idx, line in enumerate(source_lines, start=1)
+                if needle in line]
 
-    # Multi-line span: slide a window over the source.
+    # Multi-line span: slide a window over the source. Anchoring lines
+    # (first/last) match by containment; interior lines match exactly.
     total = len(source_lines)
     targets: list[Location] = []
     for i in range(total - span_len + 1):
+        if not (lines[0] in source_lines[i]
+                and lines[-1] in source_lines[i + span_len - 1]):
+            continue
         if all(
             source_lines[i + j] == lines[j]
-            for j in range(span_len)
+            for j in range(1, span_len - 1)
         ):
             targets.append(Location(start=i + 1, end=i + span_len))
     return targets

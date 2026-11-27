@@ -190,8 +190,11 @@ def check_dirty_rules(runs_root: Path | str) -> list[str]:
         if not isinstance(meta, dict):
             continue
 
-        version = meta.get("version", "")
-        if "-dirty" not in str(version):
+        # Суффикс -dirty пишется в поле "rev" (meta.py: rev = <sha> + "-dirty"),
+        # а НЕ в "version" (имя версии вида v0-test). Гейт обязан смотреть rev,
+        # иначе прогон на грязном дереве пройдёт без diff.patch (см. §8.2).
+        rev = meta.get("rev", "")
+        if "-dirty" not in str(rev):
             continue
 
         is_full = batch_type == "full"

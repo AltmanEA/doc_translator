@@ -33,14 +33,29 @@ fenced-блоки 12 = 12. Набор уникальных URL идентиче�
 
 ## Трудные места
 
-1. **Gradio**: название библиотеки — оставить как есть.
-2. **Interface / launch() / Textbox**: классы и методы Gradio API — не переводить.
-3. **Hello World**: устоявшееся выражение — часто оставляют на английском.
-4. **text-generation**: тип модели NLP — термин ML.
-5. **Space**: в контексте Hugging Face — специфический термин для размещённого демо; в данном файле не затрагивается глубже.
+- id: NM-01 | ожидание: перевод | описание: **Gradio**: название библиотеки — оставить как есть.
+- id: NM-02 | ожидание: не-перевод | описание: **Interface / launch() / Textbox**: классы и методы Gradio API — не переводить.
+- id: NM-03 | ожидание: перевод | описание: **Hello World**: устоявшееся выражение — часто оставляют на английском.
+- id: NM-04 | ожидание: перевод | описание: **text-generation**: тип модели NLP — термин ML.
+- id: NM-05 | ожидание: перевод | описание: **Space**: в контексте Hugging Face — специфический термин для размещённого демо; в данном файле не затрагивается глубже.
 
 ## Что должен сохранить перевод
 
-- Полностью весь код в блоках ```py — каждый символ.
-- URI: `[http://localhost:7860](http://localhost:7860/)`.
-- Имена классов и методов Gradio: `gr.Interface`, `gr.Textbox`, `.launch()`.
+```invariants
+<iframe src="https://course-demos-hello-world-custom.hf.space" frameBorder="0" height="300" title="Gradio app" class="container p-0 flex-grow space-iframe" allow="accelerometer; ambient-light-sensor; autoplay; battery; camera; document-domain; encrypted-media; fullscreen; geolocation; gyroscope; layout-animations; legacy-image-formats; magnetometer; microphone; midi; oversized-images; payment; picture-in-picture; publickey-credentials-get; sync-xhr; usb; vr ; wake-lock; xr-spatial-tracking" sandbox="allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts allow-downloads">
+<iframe src="https://course-demos-hello-world.hf.space" frameBorder="0" height="250" title="Gradio app" class="container p-0 flex-grow space-iframe" allow="accelerometer; ambient-light-sensor; autoplay; battery; camera; document-domain; encrypted-media; fullscreen; geolocation; gyroscope; layout-animations; legacy-image-formats; magnetometer; microphone; midi; oversized-images; payment; picture-in-picture; publickey-credentials-get; sync-xhr; usb; vr ; wake-lock; xr-spatial-tracking" sandbox="allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts allow-downloads">
+<iframe src="https://course-demos-gpt-2.hf.space" frameBorder="0" height="300" title="Gradio app" class="container p-0 flex-grow space-iframe" allow="accelerometer; ambient-light-sensor; autoplay; battery; camera; document-domain; encrypted-media; fullscreen; geolocation; gyroscope; layout-animations; legacy-image-formats; magnetometer; microphone; midi; oversized-images; payment; picture-in-picture; publickey-credentials-get; sync-xhr; usb; vr ; wake-lock; xr-spatial-tracking" sandbox="allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts allow-downloads">
+<CourseFloatingBanner chapter={9}
+  classNames="absolute z-10 right-0 top-0"
+  notebooks={[
+    {label: "Google Colab", value: "https://colab.research.google.com/github/huggingface/notebooks/blob/master/course/en/chapter9/section2.ipynb"},
+    {label: "Aws Studio", value: "https://studiolab.sagemaker.aws/import/github/huggingface/notebooks/blob/master/course/en/chapter9/section2.ipynb"},
+]} />
+http://localhost:7860/
+$ pip install gradio
+pipeline()
+</iframe>
+Interface
+launch()
+greet()
+```

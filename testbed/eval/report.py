@@ -15,6 +15,7 @@ import yaml as _yaml
 
 from testbed.eval.batch import select_representatives
 from testbed.eval.grade import parse_grade_md
+from testbed.eval.judge import UNRESOLVED_THRESHOLD
 
 
 # ──────────────────── compute_qi_deg ────────────────────
@@ -122,10 +123,17 @@ def compute_aggregates(reps: list[dict]) -> dict:
     fails: list[dict] = []
     for fm in reps:
         if not fm.get("valid", False) or fm.get("verdict") == "FAIL":
+            # fail_reasons (ред. 1.4) — все причины; для старых grade.md
+            # (ред. 1.3) — fallback на единичный скаляр.
+            reasons = fm.get("fail_reasons")
+            if not isinstance(reasons, list):
+                scalar = fm.get("fail_reason")
+                reasons = [scalar] if scalar else []
             fails.append({
                 "run_id": _run_id(fm),
                 "pair": fm.get("pair", ""),
                 "fail_reason": fm.get("fail_reason"),
+                "fail_reasons": reasons,
             })
 
     # Флаги
@@ -135,6 +143,7 @@ def compute_aggregates(reps: list[dict]) -> dict:
         "C_na": [],
         "low_n": [],
         "unaccounted": [],
+        "judge_unresolved": [],
     }
     for fm in reps:
         rid = _run_id(fm)
@@ -151,6 +160,11 @@ def compute_aggregates(reps: list[dict]) -> dict:
         ua = fm.get("unaccounted")
         if isinstance(ua, list) and len(ua) > 0:
             flags["unaccounted"].append(rid)
+        # Сигнал неразрешённости цитат судьи (SPEC §7, ред. 1.4): share выше
+        # порога делает M хрупким даже при непрошедшем в FAIL — показываем явно.
+        share = fm.get("judge_unresolved_share")
+        if isinstance(share, (int, float)) and share > UNRESOLVED_THRESHOLD:
+            flags["judge_unresolved"].append(f"{rid} (share={share:.2f})")
 
     # ΔQI_deg
     qi_deg_list = compute_qi_deg(reps)
@@ -265,11 +279,15 @@ def render_summary_md(
     # ---- ## FAIL ----
     lines.append("## FAIL\n")
     if agg["fails"]:
-        fail_sep = " | ".join("-" * 6 for _ in ["run_id", "fail_reason"])
-        lines.append(" | ".join(["run_id", "fail_reason"]))
+        fail_sep = " | ".join("-" * 6 for _ in ["run_id", "fail_reasons"])
+        lines.append(" | ".join(["run_id", "fail_reasons"]))
         lines.append(fail_sep)
         for f_item in agg["fails"]:
-            reason = f_item.get("fail_reason") or "—"
+            # все причины (ред. 1.4); fallback на скаляр уже применён в агрегатах
+            reasons = f_item.get("fail_reasons") or (
+                [f_item["fail_reason"]] if f_item.get("fail_reason") else []
+            )
+            reason = ", ".join(reasons) if reasons else "—"
             lines.append(f"{f_item['run_id']} | {reason}")
     else:
         lines.append("нет")
@@ -293,7 +311,7 @@ def render_summary_md(
 
     # ---- ## Пометки ----
     lines.append("## Пометки\n")
-    flag_labels = ["T_na", "B_na", "C_na", "low_n", "unaccounted"]
+    flag_labels = ["T_na", "B_na", "C_na", "low_n", "unaccounted", "judge_unresolved"]
     for flag_name in flag_labels:
         flag_ids = agg["flags"].get(flag_name, [])
         if flag_ids:

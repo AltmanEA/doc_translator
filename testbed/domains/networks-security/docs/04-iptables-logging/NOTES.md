@@ -40,15 +40,35 @@ en: 2979 байт, 62 строки, слов~450; ru: 5247 байт, 60 стро
 
 ## Трудные места
 
-1. **target (LOG)**: `LOG target` → «цель LOG». Термин `target` в iptables означает действие правила; русский перевод дал «цель», что технически корректно. Контекстно — цель ≠ goal, нужно отличать от «цели злоумышленника».
-2. **log (сущ.)**: «логированные пакеты» — правильнее «пакеты, добавленные в журнал»; калька с английского, но допустимо в контексте sysadmin.
-3. **module**: `limit module` → «модуль {{ic|limit}}» — верно. Опция `m limit`, не переводится.
-4. **lograte**: параметры `--limit 5/m --limit-burst 10` заданы числами, не переводятся.
-5. **logdrop chain**: цепочка создана искусственно, name — идентификатор, не переводится.
+- id: NM-01 | ожидание: не-перевод | описание: **target (LOG)**: `LOG target` → «цель LOG». Термин `target` в iptables означает действие правила; русский перевод дал «цель», что технически корректно. Контекстно — цель ≠ goal, нужно отличать от «цели злоумышленника».
+- id: NM-02 | ожидание: перевод | описание: **log (сущ.)**: «логированные пакеты» — правильнее «пакеты, добавленные в журнал»; калька с английского, но допустимо в контексте sysadmin.
+- id: NM-03 | ожидание: не-перевод | описание: **module**: `limit module` → «модуль {{ic¦limit}}» — верно. Опция `m limit`, не переводится.
+- id: NM-04 | ожидание: не-перевод | описание: **lograte**: параметры `--limit 5/m --limit-burst 10` заданы числами, не переводятся.
+- id: NM-05 | ожидание: не-перевод | описание: **logdrop chain**: цепочка создана искусственно, name — идентификатор, не переводится.
 
 ## Что должен сохранить перевод
 
-- Все команды: `iptables -N logdrop`, `iptables -A logdrop -m limit --limit 5/m --limit-burst 10 -j LOG`, `iptables -A logdrop -j DROP`, `iptables -A INPUT -m conntrack --ctstate INVALID -j logdrop`.
-- `journalctl -k --grep="IN=.*OUT=.*"` — regex filter точно.
-- `syslog-ng.conf` фильтры: `level(debug..emerg)` — точно.
-- Путь `d_iptables { file("/var/log/iptables.log"); }` — точно.
+```invariants
+iptables -A logdrop -m limit --limit 5/m --limit-burst 10 -j LOG
+iptables -A INPUT -m conntrack --ctstate INVALID -j logdrop
+d_iptables { file("/var/log/iptables.log"); }
+journalctl -k --grep="IN=.*OUT=.*"
+{{ic|/var/log/everything.log}}
+{{ic|/var/log/iptables.log}}
+iptables -A logdrop -j DROP
+{{ic|syslog-ng.conf}}
+{{ic|--limit-burst}}
+iptables -N logdrop
+level(debug..emerg)
+{{ic|limit-burst}}
+{{ic|d_iptables}}
+{{ic|-m limit}}
+{{ic|--limit}}
+{{ic|logdrop}}
+{{Pkg|ulogd}}
+{{ic|ACCEPT}}
+{{ic|limit}}
+{{ic|/var}}
+{{ic|DROP}}
+{{ic|LOG}}
+```

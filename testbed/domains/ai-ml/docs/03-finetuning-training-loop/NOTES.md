@@ -40,14 +40,35 @@ RU заканчивается после секции «Валидация», д
 
 ## Трудные места
 
-1. **eval_strategy vs evaluation_strategy**: разные имена одного аргумента в Trainer API; EN использует новое имя (с 2023 года), RU — старое.
-2. **processing_class vs tokenizer**: аналогично, новый параметр vs старый.
-3. **compute_metrics()**: функция вычисления метрик — ключевой интерфейс оценки при обучении.
-4. **mixed precision training (fp16)**: обучение со смешанной точностью — специфичный термин ML.
-5. **gradient accumulation**: накопление градиентов — техник оптимизации.
+- id: NM-01 | ожидание: перевод | описание: **eval_strategy vs evaluation_strategy**: разные имена одного аргумента в Trainer API; EN использует новое имя (с 2023 года), RU — старое.
+- id: NM-02 | ожидание: перевод | описание: **processing_class vs tokenizer**: аналогично, новый параметр vs старый.
+- id: NM-03 | ожидание: перевод | описание: **compute_metrics()**: функция вычисления метрик — ключевой интерфейс оценки при обучении.
+- id: NM-04 | ожидание: перевод | описание: **mixed precision training (fp16)**: обучение со смешанной точностью — специфичный термин ML.
+- id: NM-05 | ожидание: перевод | описание: **gradient accumulation**: накопление градиентов — техник оптимизации.
 
 ## Что должен сохранить перевод
 
-- Полностью весь код в блоках ```py — каждый символ. Замечено, что RU правильно сохраняет код, кроме параметров `processing_class`/`tokenizer` и `eval_strategy`/`evaluation_strategy` — эти имена API переданы верно из соответствующей версии Hugging Face Course.
-- Все URI в ссылках на документацию Hugging Face.
-- Имена классов: `AutoModelForSequenceClassification`, `TrainingArguments`, `Trainer`, `DataCollatorForSequenceClassification`, `EvalPrediction`.
+```invariants
+https://github.com/huggingface/evaluate/
+https://arxiv.org/pdf/1810.04805.pdf
+AutoModelForSequenceClassification
+https://colab.research.google.com/
+<FrameworkSwitchCourse {fw} />
+<Youtube id="nvBXf7s7vTI"/>
+data_collator=data_collator
+DataCollatorWithPadding
+Trainer.predict()
+TrainingArguments
+compute_metrics()
+compute_metric()
+push_to_hub=True
+Trainer.train()
+evaluate.load()
+EvalPrediction
+training_args
+eval_steps
+compute()
+label_ids
+[!TIP]
+,
+```

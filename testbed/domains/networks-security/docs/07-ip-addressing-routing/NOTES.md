@@ -47,16 +47,141 @@ en: 18071 байт, 324 строки, слов~2188; ru: 26985 байт, 307 с�
 
 ## Трудные места
 
-1. **CIDR notation**: «CIDR-нотация» — аббревиатура не переводится; слово «нотация» добавлено для ясности. В коде команды остаётся `address/prefix_len` — латиница.
-2. **prefix length vs prefix_len**: команда использует `prefix_len` (подчёркивание); описание говорит «длина префикса». Глоссарий фиксирует оба варианта.
-3. **Broadcast address**: «широковещательный адрес» — единственный технически верный перевод, НЕ «многоадресный» (multicast).
-4. **Default gateway**: «шлюз по умолчанию» — стандартный термин. НЕ «шлюз default».
-5. **Routing table**: «таблица маршрутизации» — верно. Омоним с «таблица правил» в iptables/nftables (разделы 03–04).
-6. **SLAAC**: Stateless Address Autoconfiguration; в английском есть placeholder `[Expansion|Explain SLAAC]`, русский перевод его пропустил.
+- id: NM-01 | ожидание: не-перевод | описание: **CIDR notation**: «CIDR-нотация» — аббревиатура не переводится; слово «нотация» добавлено для ясности. В коде команды остаётся `address/prefix_len` — латиница.
+- id: NM-02 | ожидание: не-перевод | описание: **prefix length vs prefix_len**: команда использует `prefix_len` (подчёркивание); описание говорит «длина префикса». Глоссарий фиксирует оба варианта.
+- id: NM-03 | ожидание: перевод | описание: **Broadcast address**: «широковещательный адрес» — единственный технически верный перевод, НЕ «многоадресный» (multicast).
+- id: NM-04 | ожидание: перевод | описание: **Default gateway**: «шлюз по умолчанию» — стандартный термин. НЕ «шлюз default».
+- id: NM-05 | ожидание: перевод | описание: **Routing table**: «таблица маршрутизации» — верно. Омоним с «таблица правил» в iptables/nftables (разделы 03–04).
+- id: NM-06 | ожидание: не-перевод | описание: **SLAAC**: Stateless Address Autoconfiguration; в английском есть placeholder `[Expansion¦Explain SLAAC]`, русский перевод его пропустил.
 
 ## Что должен сохранить перевод
 
-- Команды: `ip address show`, `ip address add ...`, `ip address del ...`, `ip address flush dev ...`, `ip route show`, `ip route del ...`, `ip -6 route show`.
-- Специальные символы: `broadcast +` (+ после адреса) — не удалять.
-- CIDR-нотация: `address/prefix_len` — латиница, подчёркивания.
-- URI ссылок: `https://jodies.de/ipcalc`, `https://wiki.archlinux.org/...`.
+```invariants
+{{hc|$ file /sys/class/net/*|
+/sys/class/net/enp0s20f0u4u1: symbolic link to ../../devices/pci0000:00/0000:00:14.0/usb2/2-4/2-4.1/2-4.1:1.0/net/enp0s20f0u4u1
+/sys/class/net/enp0s31f6:     symbolic link to ../../devices/pci0000:00/0000:00:1f.6/net/enp0s31f6
+/sys/class/net/lo:            symbolic link to ../../devices/virtual/net/lo
+/sys/class/net/wlp4s0:        symbolic link to ../../devices/pci0000:00/0000:00:1c.6/0000:04:00.0/net/wlp4s0
+}}
+{{hc|$ ip link show dev enp2s0|
+2: enp2s0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast master br0 state DOWN mode DEFAULT qlen 1000
+...
+}}
+{{hc|/etc/udev/rules.d/10-network.rules|2=
+SUBSYSTEM=="net", DEVPATH=="/devices/pci*/*1c.0/*/net/*", NAME="net1"
+}}
+{{hc|/etc/systemd/network/20-net2.link|2=
+[Match]
+Property=ID_VENDOR_ID=12ab ID_MODEL_ID=3cd4
+
+[Link]
+Name=net2
+}}
+{{hc|/etc/systemd/network/10-net0.link|2=
+[Match]
+PermanentMACAddress=aa:bb:cc:dd:ee:ff
+
+[Link]
+Name=net0
+}}
+{{hc|/etc/systemd/network/30-mtu.link|2=
+[Match]
+Type=wlan
+
+[Link]
+MTUBytes=1500
+TransmitQueueLength=2000
+}}
+https://dougvitale.wordpress.com/2011/12/21/deprecated-linux-networking-commands-and-their-replacements/
+{{hc|/etc/systemd/network/99-default.link.d/traditional-naming.conf|2=
+[Link]
+NamePolicy=keep kernel
+}}
+{{hc|/etc/systemd/network/10-net1.link|2=
+[Match]
+Path=pci-0000:01:00.0
+
+[Link]
+Name=net1
+}}
+https://web.archive.org/web/20131231103723/https://01.org/jira/browse/CM-63}}
+https://archlinux.org/news/deprecation-of-net-tools/
+https://github.com/systemd/systemd/issues/26601
+https://github.com/systemd/systemd/issues/481}}
+https://systemd.io/PREDICTABLE_INTERFACE_NAMES/
+{{ic|udevadm --debug test /sys/class/net/*}}
+{{ic|<BROADCAST,MULTICAST,UP,LOWER_UP>}}
+{{ic|"/devices/pci*/*1c.0/*/net/en*"}}
+{{man|7|systemd.net-naming-scheme}}
+{{G|{{AUR|wpa_supplicant_gui}}
+{{ic|TransmitQueueLength}}
+https://jodies.de/ipcalc
+{{G|{{man|1|connmanctl}}
+{{G|{{man|1|networkctl}}
+{{ic|ls /sys/class/net}}
+{{man|5|systemd.netdev}}
+{{Y|{{man|1|wifi-menu}}
+{{ic|/etc/resolv.conf}}
+{{Pkg|wpa_supplicant}}
+{{ic|/sys/class/net/}}
+{{ic|1=net.ifnames=0}}
+{{ic|99-default.link}}
+{{man|5|machine-info}}
+{{man|5|systemd.link}}
+{{G|{{AUR|dhcpcd-ui}}
+{{G|{{man|8|wpa_cli}}
+{{ic|net_setup_link}}
+{{man|1|hostnamectl}}
+{{G|{{man|1|netctl}}
+{{Pkg|modemmanager}}
+{{ic|/etc/hostname}}
+{{man|8|ip-address}}
+{{G|{{man|1|iwctl}}
+{{G|{{man|1|nmcli}}
+{{G|{{man|1|nmtui}}
+{{G|{{Pkg|dhcpcd}}
+{{ic|nmb.service}}
+{{man|1|hostname}}
+{{man|5|hostname}}
+{{man|7|hostname}}
+{{man|8|ip-route}}
+{{G|{{AUR|iwgtk}}
+{{Pkg|inetutils}}
+{{ic|/etc/hosts}}
+{{ic|NamePolicy}}
+{{ic|state DOWN}}
+{{man|8|ip-link}}
+ip -6 route show
+{{Pkg|dhclient}}
+{{Pkg|iproute2}}
+ip address show
+{{ic|MTUBytes}}
+{{man|5|hosts}}
+{{ic|DEVPATH}}
+{{ic|default}}
+{{ic|ip link}}
+ip route show
+{{ic|enp2s0}}
+{{ic|iw dev}}
+{{Pkg|base}}
+{{ic|wifi0}}
+{{ic|wifi1}}
+{{man|8|ip}}
+broadcast +
+{{Pkg|iwd}}
+{{Pkg|ppp}}
+{{ic|Path}}
+{{ic|eth0}}
+{{ic|net1}}
+{{ic|net}}
+{{ic|nmb}}
+{{ic|UP}}
+{{ic|en}}
+{{ic|ip}}
+{{ic|lo}}
+{{ic|wl}}
+{{ic|ww}}
+{{ic|+}}
+</sup>
+<sup>
+```

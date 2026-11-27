@@ -282,14 +282,20 @@ class TestRunsPresent:
 
 
 class TestDirtyRules:
-    """Тест 6: §8.9 — грязные версии и diff.patch."""
+    """Тест 6: §8.9 — грязные версии и diff.patch.
+
+    Суффикс ``-dirty`` пишется в ``meta["rev"]`` (meta.py: rev = <sha>-dirty),
+    а НЕ в ``meta["version"]``. Эти тесты закрепляют именно это: гейт обязан
+    смотреть rev. ``version`` здесь всегда чистое имя (вид ``v1.3``).
+    """
 
     def test_full_dirty(self, tmp_path: Path) -> None:
-        """full-batch + version содержит '-dirty' → 'dirty:'."""
+        """full-batch + rev содержит '-dirty' → 'dirty:'."""
         _mkrun(
             tmp_path,
-            dir_name="v1.3-dirty--2026-01-08",
-            version="v1.3-dirty",
+            dir_name="v1.3--2026-01-08",
+            version="v1.3",
+            rev="abc123-dirty",
             batch_type="full",
         )
         problems = check_dirty_rules(tmp_path)
@@ -298,11 +304,12 @@ class TestDirtyRules:
         assert "full-batch" in dirty_lines[0]
 
     def test_smoke_dirty_without_diff(self, tmp_path: Path) -> None:
-        """smoke + '-dirty' + нет diff.patch → 'dirty:'."""
+        """smoke + rev '-dirty' + нет diff.patch → 'dirty:'."""
         _mkrun(
             tmp_path,
-            dir_name="v1.3-dirty--2026-01-09",
-            version="v1.3-dirty",
+            dir_name="v1.3--2026-01-09",
+            version="v1.3",
+            rev="abc123-dirty",
             batch_type="smoke",
             diff_patch=False,
         )
@@ -312,11 +319,12 @@ class TestDirtyRules:
         assert "diff.patch" in dirty_lines[0]
 
     def test_smoke_dirty_with_diff(self, tmp_path: Path) -> None:
-        """smoke + '-dirty' + есть diff.patch → []."""
+        """smoke + rev '-dirty' + есть diff.patch → []."""
         _mkrun(
             tmp_path,
-            dir_name="v1.3-dirty--2026-01-10",
-            version="v1.3-dirty",
+            dir_name="v1.3--2026-01-10",
+            version="v1.3",
+            rev="abc123-dirty",
             batch_type="smoke",
             diff_patch=True,
         )
@@ -325,12 +333,52 @@ class TestDirtyRules:
         assert len(dirty_lines) == 0
 
     def test_full_clean_version(self, tmp_path: Path) -> None:
-        """Чистая версия (без '-dirty') → []."""
+        """Чистый rev (без '-dirty') → []."""
         _mkrun(
             tmp_path,
             dir_name="v1.3--2026-01-11",
             version="v1.3",
+            rev="abc123",
             batch_type="full",
+        )
+        problems = check_dirty_rules(tmp_path)
+        dirty_lines = [p for p in problems if p.startswith("dirty:")]
+        assert len(dirty_lines) == 0
+
+    def test_targeted_dirty_rev_without_diff_detected(self, tmp_path: Path) -> None:
+        """Регрессия: targeted-batch на грязном дереве без diff.patch.
+
+        Ровно случай реального прогона (v0-test): чистое имя версии
+        (``version`` не содержит '-dirty'), грязный ``rev`` (``<sha>-dirty``),
+        ``batch_type='targeted'``, diff.patch отсутствует. Раньше гейт смотрел
+        ``version`` и пропускал такое дерево молча; теперь обязан поймать.
+        """
+        _mkrun(
+            tmp_path,
+            dir_name="v0-test--2026-11-27",
+            version="v0-test",
+            rev="b400c4cc36b7568d117f93f5e6231aa1d01607ed-dirty",
+            batch_type="targeted",
+            diff_patch=False,
+        )
+        problems = check_dirty_rules(tmp_path)
+        dirty_lines = [p for p in problems if p.startswith("dirty:")]
+        assert len(dirty_lines) >= 1
+        assert "diff.patch" in dirty_lines[0]
+
+    def test_dirty_in_version_only_is_not_flagged(self, tmp_path: Path) -> None:
+        """'-dirty' в version, но чистый rev → НЕ флаг (гейт смотрит rev).
+
+        Закрепляет направление фикса: решение принимается по rev, а не по
+        имени версии.
+        """
+        _mkrun(
+            tmp_path,
+            dir_name="v1.3-dirty--2026-01-12",
+            version="v1.3-dirty",
+            rev="abc123",
+            batch_type="targeted",
+            diff_patch=False,
         )
         problems = check_dirty_rules(tmp_path)
         dirty_lines = [p for p in problems if p.startswith("dirty:")]
@@ -484,11 +532,12 @@ class TestRunAllAggregation:
 
     def test_multiple_problems(self, tmp_path: Path) -> None:
         """Две разные поломки → ≥2 строк проблем."""
-        # Поломка 1: full-batch на -dirty (dirty rules).
+        # Поломка 1: full-batch на грязном дереве (dirty rules, -dirty в rev).
         _mkrun(
             tmp_path,
-            dir_name="v1.3-dirty--2026-02-01",
-            version="v1.3-dirty",
+            dir_name="v1.3--2026-02-01",
+            version="v1.3",
+            rev="abc123-dirty",
             batch_type="full",
         )
         # Поломка 2: пустые runs (runs present).

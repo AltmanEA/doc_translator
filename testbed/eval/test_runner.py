@@ -454,6 +454,32 @@ class TestCopyRunTree:
         assert (dst / "source.md").read_bytes() == b"src"
         assert (dst / "glossary.txt").read_bytes() == b"gloss-data"
 
+    def test_copy_resume_dir(self, tmp_path: Path):
+        """resume/*.md сохраняется подкаталогом (первичные данные D5)."""
+        work_dir = tmp_path / "work-run"
+        (work_dir / "resume").mkdir(parents=True)
+        (work_dir / "source").write_bytes(b"src")
+        (work_dir / "resume" / "translate.md").write_text(
+            "- вариант: `полифил` → `polyfill`\n", encoding="utf-8"
+        )
+        (work_dir / "resume" / "parse.md").write_text("резюме разбора", encoding="utf-8")
+
+        dst = tmp_path / "dst"
+        _copy_run_tree(work_dir, dst, glossary=False)
+
+        assert (dst / "resume" / "translate.md").read_text(encoding="utf-8") == \
+            "- вариант: `полифил` → `polyfill`\n"
+        assert (dst / "resume" / "parse.md").is_file()
+
+    def test_no_resume_dir_is_ok(self, tmp_path: Path):
+        """Отсутствие resume/ не ломает копирование (старые прогоны)."""
+        work_dir = tmp_path / "work-run"
+        work_dir.mkdir()
+        (work_dir / "source").write_bytes(b"src")
+        dst = tmp_path / "dst"
+        _copy_run_tree(work_dir, dst, glossary=False)
+        assert not (dst / "resume").exists()
+
 
 # ═══════════ run_one — success ═══════════
 

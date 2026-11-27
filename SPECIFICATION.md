@@ -45,7 +45,7 @@
 | `b_prompt_hash` | SHA-256 промпта B-оценщика при `b_scorer: llm`, иначе null |
 | `eval_scripts` | SHA-256 `invariants.py`, `term_f1.py`, `prose_words.py`, `number_lines.py`, `resolve_citations.py` + версии парсера/лемматизатора |
 | `gold_judgements_hash` | SHA-256 `gold_judgements.md` |
-| `spec_version` | `1.3` |
+| `spec_version` | `1.4` |
 | `date` | дата запуска (YYYY-MM-DD, UTC) |
 | `batch_type` | `smoke` / `full` / `targeted` |
 | `timeout_min` | таймаут **всего прогона** (wall-clock вызова скилла), по умолчанию 30. Не по шагам. Каждый повтор получает свой таймаут; бюджет прогона = `timeout_min × (1 + retries_max)` |
@@ -211,20 +211,24 @@ D_drift     = max(0, 1 - 0.05*drift_count)
 M_available = judge output resolved within threshold (§5.3)
 QI_diag     = T * M * D_drift if (A1 and I == 1 and M_available) else 0
 
-if not valid:        verdict = FAIL   # artifacts|source|process|invariants
-elif not M_available: verdict = FAIL  # judge_unresolved
-elif critical >= 1:  verdict = FAIL   # critical
-else:
-    if QI_diag >= 0.90 and major == 0: verdict = PASS
-    elif QI_diag >= 0.75:              verdict = WEAK
-    else:                              verdict = FAIL   # qi
+# причины отказа собираются СПИСКОМ (ред. 1.4), порядок = приоритет
+fail_reasons = []
+if not A1:          fail_reasons.append(artifacts)
+if not A3:          fail_reasons.append(source)
+if P_run > 0:       fail_reasons.append(process)
+if I != 1:          fail_reasons.append(invariants)
+if not M_available: fail_reasons.append(judge_unresolved)
+if critical >= 1:   fail_reasons.append(critical)
+if QI_diag вычислим and QI_diag < 0.75:
+                    fail_reasons.append(qi)   # только когда QI_diag реально вычислим
 
-QI_agg = 0 if verdict == FAIL else QI_diag
+verdict = FAIL if fail_reasons else (PASS if QI_diag >= 0.90 and major == 0 else WEAK)
+QI_agg  = 0 if verdict == FAIL else QI_diag
 ```
 
 - `QI_diag` считается от оригинала полигона, поэтому осмыслен и при провале A3 или `P_run` (сохраняется для диагностики).
 - `QI_agg` — единственное поле для агрегатов и сравнения (§7).
-- `fail_reason` — одна причина по приоритету: `artifacts` > `source` > `process` > `invariants` > `judge_unresolved` > `critical` > `qi`.
+- `fail_reasons` — **список всех применимых причин** в порядке приоритета: `artifacts` > `source` > `process` > `invariants` > `judge_unresolved` > `critical` > `qi` (ред. 1.4; причины не маскируют друг друга — починка одного гейта не должна внезапно обнажать скрытые дефекты). `qi` включается только когда `QI_diag` вычислим. `fail_reason` — первая по приоритету причина (скаляр, совместимость с ред. 1.3); при пустом списке — null.
 - `batch_valid` — отдельный уровень (§6); FAIL-прогон не инвалидирует batch, но блокирует release-gate.
 
 PASS: валидный прогон, ноль critical и major, QI ≥ 0.90. **PASS — вердикт по QI/судье, не по эталону; решение о выпуске — §7.**
@@ -301,7 +305,8 @@ runs/
 **summary.md** (из front matter):
 
 - средний `QI_agg` (основной); дополнительно — средний `QI_diag` валидных прогонов;
-- доли PASS/WEAK/FAIL; список FAIL с `fail_reason`;
+- доли PASS/WEAK/FAIL; список FAIL со всеми `fail_reasons` (ред. 1.4; для прогонов ред. 1.3 — единичный `fail_reason`);
+- **сигнал неразрешённости судьи**: прогоны с `judge_unresolved_share` выше порога (§5.3) выносятся в сводку явной пометкой — даже если вердикт не FAIL (пока threshold не превышен), высокий share делает M хрупким;
 - деградация: `ΔQI_deg = QI_agg(gloss) − QI_agg(nogloss)` по парам; средний `ΔQI_deg`;
 - defects of testbed — отдельным разделом (исправление — отдельная задача);
 - пометки `T_na`, `B_na`, `C_na`, `low_n`, `unaccounted`, `unresolved_citations`, `batch_valid`.
@@ -356,7 +361,7 @@ Run-нарушение: `P_run += 1` → прогон невалиден → FAI
 
 ```yaml
 ---
-spec_version: "1.3"
+spec_version: "1.4"
 run_id: programming/04-functions--ru2en--gloss
 pair: programming/04-functions
 direction: ru2en
@@ -364,7 +369,8 @@ glossary: true
 repeat: 1
 batch_valid: true
 valid: true
-fail_reason: null            # artifacts|source|process|invariants|judge_unresolved|critical|qi
+fail_reason: null            # artifacts|source|process|invariants|judge_unresolved|critical|qi (первая по приоритету)
+fail_reasons: []             # все применимые причины тем же приоритетом (ред. 1.4); fail_reason = первая
 I: 1
 term_precision: 0.94
 term_recall: 1.0

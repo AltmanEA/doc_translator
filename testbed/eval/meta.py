@@ -11,7 +11,7 @@ from typing import Optional
 
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 VALID_BATCH_TYPES = {"smoke", "full", "targeted"}
-SPEC_VERSION = "1.3"
+SPEC_VERSION = "1.4"
 
 # Путь к корню репозитория (откуда идёт работа).
 _REPO_ROOT = Path(__file__).resolve().parent.parent.parent

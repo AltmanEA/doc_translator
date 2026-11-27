@@ -16,27 +16,52 @@
 
 ## Трудные места
 
-**Единицы и номиналы:** Числовые параметры (до 32 слоёв меди, версия 7.0, 32 copper layers) — легко перепутать при замене формата чисел.
-
-**Обозначения выводов и файловые расширения:** `.kicad_pro`, `.kicad_sch`, `.kicad_pcb` — не переводить. Путь `C:\Program Files\KiCad\7.0\share\kicad\template\` — идентификатор ОС.
-
-**Аббревиатуры протоколов и проверок:** ERC (Electrical Rules Check → проверка электрических правил), DRC (Design Rules Check → проверка правил проектирования), SPICE — в русском тексте требуются расшифровки при первом упоминании. PCB → печатная плата (ПП), Gerber → Gerber (не переводится).
-
-**Омонимы:**
-- **схема** — schematic vs circuit diagram. В данном тексте consistently: схема = schematic (для KiCad), схема цепи = circuit.
-- **цепь** — net (в контексте схемы) vs электрическая цепь (circuit). В KiCad terminology: `net` → «цепь» (обозначение цепи), `circuit` → «электрическая цепь».
-- **проводник** — wire vs trace. На схеме это проводник (wire), на плате — дорожка (track). Переводчик различает контекст.
-- **вывод** — pin (контакт символа) vs lead (вывод физического компонента) vs output (выходной сигнал). В тексте KiCad: pin symbol → контакт символа, pin physical component → вывод компонента.
-- **плата** — PCB / board. ≠ просто «доска».
-
-**Табличные значения:** Пути установки (`C:\Program Files\KiCad\7.0\share\kicad\template\`, Linux: `/usr/share/kicad/template/`) — не переводить.
+- id: NM-01 | ожидание: перевод | описание: **схема** — schematic vs circuit diagram. В данном тексте consistently: схема = schematic (для KiCad), схема цепи = circuit.
+- id: NM-02 | ожидание: не-перевод | описание: **цепь** — net (в контексте схемы) vs электрическая цепь (circuit). В KiCad terminology: `net` → «цепь» (обозначение цепи), `circuit` → «электрическая цепь».
+- id: NM-03 | ожидание: перевод | описание: **проводник** — wire vs trace. На схеме это проводник (wire), на плате — дорожка (track). Переводчик различает контекст.
+- id: NM-04 | ожидание: перевод | описание: **вывод** — pin (контакт символа) vs lead (вывод физического компонента) vs output (выходной сигнал). В тексте KiCad: pin symbol → контакт символа, pin physical component → вывод компонента.
+- id: NM-05 | ожидание: перевод | описание: **плата** — PCB / board. ≠ просто «доска».
 
 ## Что должен сохранить перевод
 
-1. Все URL-адреса, пути файлов, расширения файлов — точно.
-2. Все имена файлов проекта (`.kicad_pro`, `.kicad_sch`, `.kicad_pcb`).
-3. Названия инструментов интерфейса KiCad (Project Manager, Schematic Editor, PCB Editor, Symbol Editor, Footprint Editor).
-4. Названия кнопок меню (**File**, **New Project**, **Save**) и пути меню (**Preferences** → **Preferences** → **Common** → **Project Backup**).
-5. Аббревиатуры технологий (ERC, DRC, PCB, SPICE, Gerber).
-6. Имена библиотек символов (`Device`, `Power`).
-7. Горячие клавиши (`F1`, `F2`, `A`, `W`, `P`, `L`, `M`, `R`, `Del`).
+```invariants
+http://ci.kicad-pcb.org/job/kicad-doxygen/ws/Documentation/doxygen/html/md_Documentation_development_stable-release-policy.html[KiCad
+https://raw.githubusercontent.com/KiCad/kicad-source-mirror/master/eeschema/plugins/xsl_scripts/bom2csv.xsl
+<make-schematic-components-with-quicklib,Making Schematic Components
+With Quicklib>
+<make-schematic-symbols-in-kicad,Make Schematic Symbols in KiCad>
+<make-schematic-symbols-in-kicad,Making schematic symbols>
+<make-component-footprints,Making component footprints>
+<bus-connections-in-kicad,Bus Connections in KiCad>
+http://webchat.freenode.net/?channels=kicad[#kicad
+http://kicad.rohrbacher.net/quicklib.php[Quicklib
+<forward-annotation-in-kicad,Forward Annotation>
+http://downloads.kicad-pcb.org/windows/stable/
+http://www.kicad-pcb.org/help/tutorials/[Watch
+http://creativecommons.org/licenses/by/3.0/
+http://downloads.kicad-pcb.org/osx/stable/
+https://github.com/KiCad/kicad-i18n/issues
+https://github.com/KiCad/kicad-doc/issues
+http://www.gnu.org/licenses/gpl.html
+C:\Program Files (x86)\KiCad\share\
+http://www.kicad-pcb.org/download/
+http://ftp.us.debian.org/debian/
+https://bugs.launchpad.net/kicad
+https://forum.kicad.info/[Visit
+http://gskinner.com/RegExr/._
+/usr/share/kicad/library/
+http://docs.kicad-pcb.org
+<installation directory>
+c:\windows\notepad.exe
+<myconn3,MYCONN3>
+/usr/bin/gedit
+.kicad_pcb
+<user>
+Device
+Power
+.dcm
+.lib
+Del
+F1
+L
+```

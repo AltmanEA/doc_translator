@@ -16,39 +16,65 @@
 
 ## Трудные места
 
-**Именованные константы режимов:**
-- LOW, CHANGE, RISING, FALLING, HIGH — зарезервированные слова, не переводить. Различие RISING/FALLING критично.
-
-**Имена функций:**
-- `attachInterrupt()`, `detachInterrupt()`, `digitalPinToInterrupt()` — имена функций.
-- `blink()` — имя пользовательской функции ISR. Не переименовывать.
-- `setup()`, `loop()`, `pinMode()`, `digitalWrite()` — базовые функции Ардуино.
-
-**Однобайтовые регистры/типы:**
-- `byte` — тип данных C/C++.
-- `int` — тип данных C/C++.
-- `volatile` — спецификатор типа.
-- `HIGH`, `LOW` — константы уровня.
-
-**Номера контактов и прерываний:**
-- Пины 0…21 — точное соответствие обязательно.
-- int.0, int.1, … int.5 — идентификаторы внешних прерываний.
-- Форматы сопоставления: `int.0 = pin 2` (UNO), `int.0 = pin 3` (Leonardo).
-
-**Омонимы:**
-- **порт** — в русском тексте: «на цифровом порту 2» = pin/контакт, а not communication port (Serial).
-- **вывод / контакт / пин** — русский смешивает «порт», «пин», «контакт» для обозначения одного и того же concept.
-- **прерывание** — external interrupt vs таймерное прерывание (timer interrupt). В данном тексте речь только об external interrupts.
-
-**Слова из английского в русском тексте:**
-- «digitalPinToInterrupt» — функция, написана латиницей.
-- «interrupt service routine» — термин, процитирован кириллицей с латинским словом.
+- id: NM-01 | ожидание: не-перевод | описание: LOW, CHANGE, RISING, FALLING, HIGH — зарезервированные слова, не переводить. Различие RISING/FALLING критично.
+- id: NM-02 | ожидание: не-перевод | описание: `attachInterrupt()`, `detachInterrupt()`, `digitalPinToInterrupt()` — имена функций.
+- id: NM-03 | ожидание: не-перевод | описание: `blink()` — имя пользовательской функции ISR. Не переименовывать.
+- id: NM-04 | ожидание: не-перевод | описание: `setup()`, `loop()`, `pinMode()`, `digitalWrite()` — базовые функции Ардуино.
+- id: NM-05 | ожидание: перевод | описание: `byte` — тип данных C/C++.
+- id: NM-06 | ожидание: перевод | описание: `int` — тип данных C/C++.
+- id: NM-07 | ожидание: перевод | описание: `volatile` — спецификатор типа.
+- id: NM-08 | ожидание: не-перевод | описание: `HIGH`, `LOW` — константы уровня.
+- id: NM-09 | ожидание: перевод | описание: Пины 0…21 — точное соответствие обязательно.
+- id: NM-10 | ожидание: не-перевод | описание: int.0, int.1, … int.5 — идентификаторы внешних прерываний.
+- id: NM-11 | ожидание: не-перевод | описание: Форматы сопоставления: `int.0 = pin 2` (UNO), `int.0 = pin 3` (Leonardo).
+- id: NM-12 | ожидание: перевод | описание: **порт** — в русском тексте: «на цифровом порту 2» = pin/контакт, а not communication port (Serial).
+- id: NM-13 | ожидание: перевод | описание: **вывод / контакт / пин** — русский смешивает «порт», «пин», «контакт» для обозначения одного и того же concept.
+- id: NM-14 | ожидание: перевод | описание: **прерывание** — external interrupt vs таймерное прерывание (timer interrupt). В данном тексте речь только об external interrupts.
+- id: NM-15 | ожидание: перевод | описание: «digitalPinToInterrupt» — функция, написана латиницей.
+- id: NM-16 | ожидание: перевод | описание: «interrupt service routine» — термин, процитирован кириллицей с латинским словом.
 
 ## Что должен сохранить перевод
 
-1. Все имена функций: `attachInterrupt()`, `detachInterrupt()`, `digitalPinToInterrupt()`, `blink()`, `setup()`, `loop()`, `pinMode()`, `digitalWrite()`.
-2. Константы режимов: `LOW`, `CHANGE`, `RISING`, `FALLING`, `HIGH` — строго латиницей.
-3. Типы данных C/C++: `int`, `byte`, `volatile`.
-4. Номера пинов и прерываний (`0`–`21`, `int.0`–`int.5`).
-5. Названия плат: `UNO`, `Mega`, `Mega2560`, `Leonardo`, `Due`, `Ethernet`, `Nano`, `Zero`, `MKR`, `GIGA`, `RP2040`, `ESP32`, `IoT`, `BLE`, `328`, `32u4`, `WiFi`, `Rev2`, `Sense`.
-6. Идентификаторы из таблицы плат точно.
+```invariants
+attachInterrupt(digitalPinToInterrupt(pin), ISR, mode)
+attachInterrupt(interrupt, ISR, mode)
+http://gammon.com.au/interrupts[Nick
+attachInterrupt(pin, ISR, mode)
+digitalPinToInterrupt(3)
+delayMicroseconds()
+attachInterrupt()
+Ethernet
+Leonardo
+Mega2560
+micros()
+millis()
+volatile
+FALLING
+blink()
+delay()
+setup()
+CHANGE
+RISING
+RP2040
+loop()
+ESP32
+Sense
+int.0
+int.5
+32u4
+GIGA
+HIGH
+Nano
+Rev2
+WiFi
+Zero
+byte
+328
+BLE
+Due
+IoT
+LOW
+MKR
+UNO
+21
+```

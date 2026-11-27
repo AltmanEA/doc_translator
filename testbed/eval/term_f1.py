@@ -281,20 +281,34 @@ def compute_T(
     drift_count = 0
 
     for entry in reference_base:
-        src = entry.src
-        alts = entry.alts
-        anti = entry.anti
-        src_alts_list = entry.src_alts
+        # Ориентация записи по направлению. Мастер-глоссарии хранятся в одной
+        # ориентации en→ru: entry.src — английская поверхность, entry.tgt —
+        # русская (glossary_parse.GlossaryEntry), alts — русские варианты
+        # перевода, src_alts — английские варианты термина. Формат симметричен
+        # (agents.md §2.4), поэтому для ru2en роли полей меняются местами
+        # (находка тестового прогона 2026-11-27, EVAL_IMPROVEMENT_PLAN §1.1):
+        # русская поверхность ищется в оригинале, английская — в переводе.
+        if direction == "ru2en":
+            src_term = entry.tgt
+            src_surfaces: list[str] = [entry.tgt] + entry.alts
+            tgt_surfaces: list[str] = [entry.src] + entry.src_alts
+            # anti — «не-переводы» стороны перевода (русские), определены для
+            # en→ru; в английскому переводе их искать бессмысленно, а в
+            # русском оригинале они легальны — не участвуют.
+            anti: list[str] = []
+        else:
+            src_term = entry.src
+            src_surfaces = [entry.src] + entry.src_alts
+            tgt_surfaces = [entry.tgt] + entry.alts
+            anti = entry.anti
 
-        # --- n_e: вхождения src ∪ src_alts в оригинале ---
-        src_surfaces: list[str] = [src] + src_alts_list
+        # --- n_e: вхождения исходных поверхностей в оригинале ---
         n_e = _count_non_overlapping(src_surfaces, source_tokens, src_side)
 
         if n_e == 0:
             continue
 
-        # --- c_e: вхождения tgt ∪ alts в переводе ---
-        tgt_surfaces: list[str] = [entry.tgt] + alts
+        # --- c_e: вхождения переводных поверхностей в переводе ---
         c_e = _count_non_overlapping(tgt_surfaces, translated_tokens, tgt_side)
 
         # --- w_e: вхождения anti в переводе ---
@@ -304,11 +318,20 @@ def compute_T(
             term_fp_anti_count += w_e
 
         # --- d_e: заявленные рендеринги ≠ tgt/alts/anti ---
+        # Ключи ## Renderings — «точные формы оригинала» (контракт
+        # decisions.md), т.е. поверхности исходной стороны: для ru2en это
+        # русские формы. Ищем по всем исходным поверхностям записи.
         declared_surfaces = []
-        if src in rends:
-            for r in rends[src]:
-                if r not in tgt_surfaces and r not in anti:
+        seen_declared: set[str] = set()
+        for s in src_surfaces:
+            for r in rends.get(s, []):
+                if r not in seen_declared:
+                    seen_declared.add(r)
                     declared_surfaces.append(r)
+        declared_surfaces = [
+            r for r in declared_surfaces
+            if r not in tgt_surfaces and r not in anti
+        ]
 
         d_e = 0
         if declared_surfaces:
@@ -327,7 +350,7 @@ def compute_T(
         total_fn += fn_contribution
 
         entries_out.append({
-            "src": src,
+            "src": src_term,
             "n": n_e,
             "c": c_e,
             "w": w_e,
@@ -337,13 +360,13 @@ def compute_T(
         # --- unaccounted ---
         remainder = n_e - c_e - w_e - d_e
         if remainder > 0:
-            unaccounted.append(src)
+            unaccounted.append(src_term)
 
         # --- Дрейф ---
         tgt_set = set(tgt_surfaces)
         candidate_values: list[str] = list(tgt_surfaces) + list(anti)
-        if src in rends:
-            candidate_values.extend(rends[src])
+        for s in src_surfaces:
+            candidate_values.extend(rends.get(s, []))
 
         if candidate_values:
             lemma_set: set[str] = set()

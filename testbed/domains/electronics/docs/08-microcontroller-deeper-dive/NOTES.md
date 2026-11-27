@@ -24,24 +24,54 @@
 
 ## Трудные места
 
-1. **Microcontroller / микроконтроллер (MCU).** Не путать с microprocessor / микропроцессор. MCU включает RAM, ROM, GPIO — чип, готовый к выполнению задач.
-2. **Single-board computer / одноплатный компьютер (SBC).** Raspberry Pi — классический пример. Свой процессор, RAM, ОС.
-3. **CPU / центральный процессор.** Термин обычно не переводится, в тексте встречается латиницей.
-4. **Memory / память.** В контексте MCU: SRAM, flash memory, EEPROM. Не путать оперативную и энергонезависимую память.
-5. **Input/Output / ввод-вывод.** В контексте пинов: input pin (вход), output pin (выход).
-6. **Pin vs lead:** вывод микросхемы (pin) vs вывод компонента (lead). В данном тексте — pin контакта платы.
-7. **Board / плата.** В английском часто используется для обозначения физической платы (Arduino board). В русском аналог «плата» может конфликтовать с доской; контекст определяет значение.
-8. **Омоним «значение»:** numeric value (числовое значение переменной) vs significance/value (значимость параметра).
-9. **Непереводимые идентификаторы:** ATmega328p, ATmega2560, RP2040, STM32, Arduino Uno, Arduino Mega, Raspberry Pi, Arduino IDE — марки и имена продуктов.
-10. **Пины:** D2–D13, A0–A5, TX, RX, GND, 5V, 3.3V — контакты плат, не переводить.
-11. **Фреймворки и ОС:** Arduino Framework, FreeRTOS, ThreadX, Zephyr RTOS — названия фреймворков и ОС.
+- id: NM-01 | ожидание: перевод | описание: **Microcontroller / микроконтроллер (MCU).** Не путать с microprocessor / микропроцессор. MCU включает RAM, ROM, GPIO — чип, готовый к выполнению задач.
+- id: NM-02 | ожидание: перевод | описание: **Single-board computer / одноплатный компьютер (SBC).** Raspberry Pi — классический пример. Свой процессор, RAM, ОС.
+- id: NM-03 | ожидание: не-перевод | описание: **CPU / центральный процессор.** Термин обычно не переводится, в тексте встречается латиницей.
+- id: NM-04 | ожидание: перевод | описание: **Memory / память.** В контексте MCU: SRAM, flash memory, EEPROM. Не путать оперативную и энергонезависимую память.
+- id: NM-05 | ожидание: перевод | описание: **Input/Output / ввод-вывод.** В контексте пинов: input pin (вход), output pin (выход).
+- id: NM-06 | ожидание: перевод | описание: **Pin vs lead:** вывод микросхемы (pin) vs вывод компонента (lead). В данном тексте — pin контакта платы.
+- id: NM-07 | ожидание: перевод | описание: **Board / плата.** В английском часто используется для обозначения физической платы (Arduino board). В русском аналог «плата» может конфликтовать с доской; контекст определяет значение.
+- id: NM-08 | ожидание: перевод | описание: **Омоним «значение»:** numeric value (числовое значение переменной) vs significance/value (значимость параметра).
+- id: NM-09 | ожидание: не-перевод | описание: **Непереводимые идентификаторы:** ATmega328p, ATmega2560, RP2040, STM32, Arduino Uno, Arduino Mega, Raspberry Pi, Arduino IDE — марки и имена продуктов.
+- id: NM-10 | ожидание: не-перевод | описание: **Пины:** D2–D13, A0–A5, TX, RX, GND, 5V, 3.3V — контакты плат, не переводить.
+- id: NM-11 | ожидание: перевод | описание: **Фреймворки и ОС:** Arduino Framework, FreeRTOS, ThreadX, Zephyr RTOS — названия фреймворков и ОС.
 
 ## Что должен сохранить перевод
 
-- Все маркеры платформ: `ATmega328p`, `ATmega2560`, `RP2040`, `STM32`, `Arduino UNO`, `Arduino MEGA`, `Raspberry Pi Zero`, `Raspberry Pi 3/4` — точно.
-- Названия ОС и фреймворков: `FreeRTOS`, `ThreadX`, `Zephyr`, `Arduino Framework` — не переводить.
-- Номера пинов: `D2`, `D3`, `D13`, `A0`, `A5`, `TX`, `RX` — строго.
-- Напряжения питания: `5 V`, `3.3 V`, `VIN` — точно.
-- Частоты: `16 MHz` (Arduino), `1 GHz` (Raspberry Pi) — единицы измерения в en-тексте латинские.
-- Формула вычисления: `I = U / R` (закон Ома), `P = U × I` (мощность).
-- Ссылка на sketchnote: `../../../sketchnotes/lesson-2.jpg`.
+```invariants
+https://www.npr.org/sections/thetwo-way/2018/06/05/617196788/s-c-mom-says-baby-monitor-was-hacked-experts-say-many-devices-are-vulnerable
+https://www.arduino.cc/reference/en/language/functions/digital-io/digitalread/
+https://www.raspberrypi.org/documentation/hardware/raspberrypi/gpio/README.md
+https://www.eejournal.com/article/what-the-faq-are-cpus-mpus-mcus-and-gpus/
+https://azure.microsoft.com/services/rtos/?WT.mc_id=academic-17441-jabenn
+https://developer.microsoft.com/reactor/?WT.mc_id=academic-17441-jabenn
+https://youtube.com/playlist?list=PLmsFUfdnGr3xRts0TIwyaHyQuHaNQcb6-
+https://www.arduino.cc/reference/en/language/functions/time/delay/
+https://www.edn.com/tiny-arm-cortex-m0-based-mcu-shrinks-package/
+https://www.raspberrypi.org/blog/raspberry-pi-compute-module-4/
+https://www.raspberrypi.org/documentation/usage/gpio/README.md
+https://www.raspberrypi.org/products/raspberry-pi-4-model-b/
+https://black-meadow-040d15503.1.azurestaticapps.net/quiz/3
+https://black-meadow-040d15503.1.azurestaticapps.net/quiz/4
+https://www.seeedstudio.com/Wio-Terminal-p-4509.html
+https://wikipedia.org/wiki/Central_processing_unit
+https://wikipedia.org/wiki/Air_gap_(networking
+https://img.youtube.com/vi/t0SySWw3z9M/0.jpg
+https://img.youtube.com/vi/tTZYf9EST1E/0.jpg
+https://wikipedia.org/wiki/Instruction_cycle
+https://www.arduino.cc/en/Guide/Introduction
+https://wikipedia.org/wiki/Event_loop
+https://wikipedia.org/wiki/Stuxnet
+https://wikipedia.org/wiki/Hertz
+https://www.zephyrproject.org
+https://youtu.be/t0SySWw3z9M
+https://youtu.be/tTZYf9EST1E
+https://github.com/nitya
+https://www.freertos.org
+Raspberry Pi Zero
+digitalRead
+FreeRTOS
+Zephyr
+HIGH
+LOW
+```

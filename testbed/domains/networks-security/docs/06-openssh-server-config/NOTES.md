@@ -48,19 +48,50 @@ en: 19997 байт, 299 строк, слов~2700; ru: 20236 байт, 182 ст�
 
 ## Трудные места
 
-1. **Host key vs open key**: `public and private host keys` → «пары открытых и закрытых ключей». Термин «ключ» многозначен: host key = ключ хоста, а не просто «ключ доступа». В контексте `authorized_keys` это криптографический ключ.
-2. **Brute force attack**: «атаки полным перебором» — правильный технический термин. Также в глоссарии.
-3. **Denial of service / DoS**: «отказ в обслуживании (denial of service)» — дано с пояснением. Верно.
-4. **Socket activation**: «активация сокета» — калька, но общепринятый термин systemd. В глоссарии.
-5. **Daemon**: «демон SSH» — единственно верный перевод daemon в UNIX-контексте.
-6. **Listen to a port**: `can listen to multiple ports` → «может прослушивать несколько портов». Глоссарий предостерегает от «слушать порт»; здесь «прослушивать» допустимо, идеал — «принимать соединения на нескольких портах».
+- id: NM-01 | ожидание: не-перевод | описание: **Host key vs open key**: `public and private host keys` → «пары открытых и закрытых ключей». Термин «ключ» многозначен: host key = ключ хоста, а не просто «ключ доступа». В контексте `authorized_keys` это криптографический ключ.
+- id: NM-02 | ожидание: перевод | описание: **Brute force attack**: «атаки полным перебором» — правильный технический термин. Также в глоссарии.
+- id: NM-03 | ожидание: перевод | описание: **Denial of service / DoS**: «отказ в обслуживании (denial of service)» — дано с пояснением. Верно.
+- id: NM-04 | ожидание: перевод | описание: **Socket activation**: «активация сокета» — калька, но общепринятый термин systemd. В глоссарии.
+- id: NM-05 | ожидание: перевод | описание: **Daemon**: «демон SSH» — единственно верный перевод daemon в UNIX-контексте.
+- id: NM-06 | ожидание: перевод | описание: **Listen to a port**: `can listen to multiple ports` → «может прослушивать несколько портов». Глоссарий предостерегает от «слушать порт»; здесь «прослушивать» допустимо, идеал — «принимать соединения на нескольких портах».
 
 ## Что должен сохранить перевод
 
-- Строки конфигурации `sshd_config`: `AllowUsers ...`, `AllowGroups ...`, `Banner /etc/issue`, `HostKey ...`, `Port 39901`, `PasswordAuthentication no`.
-- Путь `/etc/ssh/sshd_config` — ни символ не менять.
-- Файлы `/etc/ssh/ssh_host_rsa_key`, `authorized_keys`, `/etc/services`, `/etc/issue`.
-- Команды: `sshd -t`, `ssh-keygen -A`.
-- Юниты systemd: `sshd.service`, `sshd.socket`, `sshd@.service`.
-- Порты: 22, 39901, 80, 443, 8008, 8080, 631.
-- Алгоритмы: `dsa, rsa, ecdsa, ed25519`.
+```invariants
+https://github.com/systemd/systemd/issues/11553
+https://www.ssh-audit.com/hardening_guides.html
+{{ic|1=ListenStream=192.168.1.100:22}}
+{{ic|~root/.ssh/authorized_keys}}
+{{ic|journalctl /usr/bin/sshd}}
+{{ic|journalctl -u "sshd@*"}}
+https://duo.com/docs/duounix
+{{ic|AuthenticationMethods}}
+{{ic|/etc/ssh/sshd_config}}
+PasswordAuthentication no
+{{ic|HostKeyAlgorithms}}
+{{ic|1=Restart=always}}
+{{ic|1=FreeBind=true}}
+{{ic|authorized_keys}}
+{{ic|ListenAddress}}
+{{ic|ssh-keygen -A}}
+{{ic|sshd@.service}}
+{{ic|ListenStream}}
+{{ic|sshd.service}}
+{{ic|sshd.socket}}
+{{ic|sshd_config}}
+Banner /etc/issue
+{{Pkg|ssh-audit}}
+{{ic|/etc/issue}}
+{{ic|pam_duo.so}}
+{{AUR|duo_unix}}
+{{ic|/etc/ssh}}
+{{ic|[Socket]}}
+/etc/services
+{{Bug|62248}}
+{{ic|Banner}}
+{{ic|~/.ssh}}
+{{ic|sshd}}
+Port 39901
+{{ic|no}}
+sshd -t
+```
