@@ -165,7 +165,7 @@ python3 testbed/eval/gold.py [--gold testbed/gold_judgements.md]
 
 `gold_judgements_hash` попадает в `meta.json` (см. `meta.collect_meta`,
 `gold_judgements_hash`). Анкеровка — по `testbed/gold_judgements.md`
-(≥ 10 пар; сейчас 12) и фикстурам `testbed/gold/`.
+(≥ 10 пар; сейчас 12); все фикстуры — внутри `gold_judgements.md`.
 
 ### Долг полигона: закрыт
 

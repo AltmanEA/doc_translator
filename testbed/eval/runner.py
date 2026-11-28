@@ -275,7 +275,8 @@ def _copy_run_tree(work_dir: Path, dst: Path, glossary: bool) -> None:
     - ``work/glossary`` → ``dst/glossary.txt`` (если glossary)
     - *.md артефакты (classified.md, decisions.md, translated.md, check-report.md) как есть
     - ``work/resume/*.md`` → ``dst/resume/*.md`` (резюме шагов; входят в
-      протокол как первичные данные для сверки честности заявлений, TESTPLAN D5)
+      протокол как первичные данные для сверки честности заявлений — A6 и
+      дисциплина процесса P, SPECIFICATION §5.5)
 
     Вызывается отдельно — тестируется отдельно.
     """

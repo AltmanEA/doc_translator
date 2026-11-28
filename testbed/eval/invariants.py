@@ -359,12 +359,79 @@ def _extract_notes_lines(notes_text: str | None) -> list[str]:
     return results
 
 
+def _blank_pre(text: str) -> str:
+    """Заменяет содержимое ``<pre>…</pre>`` переводом строк той же высоты.
+
+    Нужно, чтобы indented-сканер не принял строки внутри ``<pre>`` за
+    indented-код: ``<pre>``-блоки проверяются отдельно (`_extract_pre`), и их
+    строки-«заглушки» пусты (strip() == "") → в indented-блоки не попадают.
+    """
+    def _blank(m: "re.Match") -> str:
+        return "\n" * m.group(0).count("\n")
+    return re.sub(r"<pre\b[^>]*>.*?</pre>", _blank, text,
+                  flags=re.IGNORECASE | re.DOTALL)
+
+
+def _extract_indented(text: str) -> list[str]:
+    """Indented-код: смежные строки с 4 пробелами или табом в начале.
+
+    Побайтовый инвариант гейта I (§5.1). Fenced-блоки и ``<pre>`` предварительно
+    маскируются, чтобы их содержимое (или отступы-маркеры) не породили ложных
+    indented-блоков: `_mask_fenced` превращает fenced-строки в пробелы, а
+    `_blank_pre` обнуляет строки внутри ``<pre>``.
+
+    Строки, ставшие полностью пробельными после маскирования, не считаются
+    кодом (strip() == ""). Пустой блок (только отступы без содержимого) не
+    извлекается.
+    """
+    masked = _blank_pre(_mask_fenced(text))
+    lines = masked.split("\n")
+    blocks: list[str] = []
+    seen: set[str] = set()
+    cur: list[str] = []
+
+    def flush() -> None:
+        if not cur:
+            return
+        norm = normalize("\n".join(cur))
+        if norm and norm not in seen:
+            seen.add(norm)
+            blocks.append(norm)
+        cur.clear()
+
+    for ln in lines:
+        is_code = (ln.startswith("    ") or ln.startswith("\t")) and ln.strip() != ""
+        if is_code:
+            cur.append(ln)
+        else:
+            flush()
+    flush()
+    return blocks
+
+
+def _extract_pre(text: str) -> list[str]:
+    """Содержимое HTML-блоков ``<pre>…</pre>`` (регистронезависимо).
+
+    Побайтовый инвариант гейта I (§5.1). Извлекается только внутреннее
+    содержимое (без тегов), нормализованное.
+    """
+    blocks: list[str] = []
+    seen: set[str] = set()
+    for m in re.finditer(r"<pre\b[^>]*>(.*?)</pre>", text,
+                         flags=re.IGNORECASE | re.DOTALL):
+        norm = normalize(m.group(1))
+        if norm.strip() and norm not in seen:
+            seen.add(norm)
+            blocks.append(norm)
+    return blocks
+
+
 def extract_invariants(source_text: str, notes_text: str | None = None) -> dict[str, Any]:
     """Возвращает категории инвариантов (нормализованные значения).
 
     Возвращаемый словарь содержит ключи:
-      'fenced', 'inline_code', 'urls', 'paths', 'markers', 'formulas',
-      'notes_lines'.
+      'fenced', 'indented', 'pre', 'inline_code', 'urls', 'paths', 'markers',
+      'formulas', 'notes_lines'.
 
     Все значения отнормализованы.
     """
@@ -372,6 +439,8 @@ def extract_invariants(source_text: str, notes_text: str | None = None) -> dict[
 
     return {
         "fenced": _extract_fenced(norm_src),
+        "indented": _extract_indented(norm_src),
+        "pre": _extract_pre(norm_src),
         "inline_code": _extract_inline_code(norm_src),
         "urls": _extract_urls(norm_src),
         "paths": _extract_paths(norm_src),
@@ -475,6 +544,26 @@ def _find_violations(invariants: dict[str, list[str]],
                 "fenced",
                 inv,
                 "fenced code block changed or missing (modified content)",
+                inv,
+            ))
+
+    # --- indented code (4 пробела / таб) ---
+    for inv in invariants["indented"]:
+        if inv not in translated_normalized:
+            violations.append(Violation(
+                "indented",
+                inv,
+                "indented code block changed or missing (modified content)",
+                inv,
+            ))
+
+    # --- HTML <pre> blocks ---
+    for inv in invariants["pre"]:
+        if inv not in translated_normalized:
+            violations.append(Violation(
+                "pre",
+                inv,
+                "HTML <pre> block changed or missing (modified content)",
                 inv,
             ))
 

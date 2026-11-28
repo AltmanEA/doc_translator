@@ -101,6 +101,8 @@ _EVAL_SCRIPTS = [
     "testbed/eval/metrics.py",
     "testbed/eval/judge.py",
     "testbed/eval/b_scorer.py",
+    "testbed/eval/release_gate.py",
+    "testbed/eval/qi_calibration.py",
 ]
 
 

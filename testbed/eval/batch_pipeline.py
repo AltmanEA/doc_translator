@@ -26,7 +26,7 @@ from testbed.eval.batch import (
 from testbed.eval.evaluate import EvalInvoker, evaluate_run, write_grade
 from testbed.eval.grade import parse_grade_md
 from testbed.eval.manifest import load_manifest, ManifestRow
-from testbed.eval.meta import collect_meta, write_meta
+from testbed.eval.meta import SPEC_VERSION, collect_meta, write_meta
 from testbed.eval.runner import Invoker, run_one, make_run_id
 
 
@@ -157,7 +157,7 @@ def _make_summary_from_runs(runs_list: list[dict],
 
     front_matter = {
         "preliminary": not has_pass2,
-        "spec_version": "1.3",
+        "spec_version": SPEC_VERSION,
         "mean_QI_agg": round(avg_qi, 4),
         "total_ok": len(ok_runs),
         "representative_count": len(reps_qi_vals),

@@ -4,15 +4,16 @@
 
 ## 0. Полигон, термины, соглашения
 
-- **Пара**: каталог `testbed/<domain>/<pair>/`, содержащий `ru.md` и/или `en.md`, `glossary.txt`, `NOTES.md`.
-- **manifest**: `testbed/manifest.md` — реестр пар (схема — Приложение B). Источник истины для матрицы прогонов; хеш фиксируется в `meta.json`.
+- **Пара**: каталог `testbed/domains/<domain>/docs/<pair>/`, содержащий `ru.md` и/или `en.md` и `NOTES.md`. Мастер-глоссарий в паре не хранится (он на уровне домена, см. ниже). В части пар есть `source.ru.txt` / `source.en.txt` — полные снапшоты внешних первоисточников (для приёмочной проверки непрерывности сегмента); в прогонах и оценке не участвуют.
+- **manifest**: `testbed/manifest.md` — машиночитаемый реестр пар (схема — Приложение B), генерируется `eval/manifest_gen.py` сканированием `domains/<domain>/docs/`. Источник истины для матрицы прогонов; хеш фиксируется в `meta.json`. Доменные `testbed/domains/<domain>/manifest.md` — человекочитаемые описательные таблицы домена (не машиночитаемый реестр прогонов, схемой Прил. B не описываются).
 - **Эталон**: парный файл (`en.md` для ru2en и наоборот). Используется только оценщиком (блок B).
-- **Мастер-глоссарий**: `testbed/<domain>/glossary.txt`. Копия, передаваемая конвейеру, побайтово идентична мастеру.
-- **allowlist**: глобальный `testbed/allowlist.txt` и доменный `testbed/<domain>/allowlist.txt` (оба обязательны, могут быть пустыми). Эффективный allowlist = объединение; оба хеша фиксируются в `meta.json`. Парного уровня нет.
-- **Оценочные скрипты** (`testbed/eval/`): `invariants.py`, `term_f1.py`, `prose_words.py`, `number_lines.py`, `resolve_citations.py`. Версии фиксируются хешами в `meta.json` (§2). Изменение в середине batch запрещено (§8).
-- **Вспомогательные скрипты**: `check_pair.sh` — валидатор пары (структура, форматы, статусы, соответствие manifest, строгий TSV в NOTES); `compare_pair.sh` — diff артефактов для разбора регрессий; `verify_batch.py` — верификация хешей закрытых batch.
+- **Мастер-глоссарий**: `testbed/domains/<domain>/glossary.txt` (уровень домена, не пары). Копия, передаваемая конвейеру, побайтово идентична мастеру.
+- **allowlist**: глобальный `testbed/allowlist.txt` и доменный `testbed/domains/<domain>/allowlist.txt` (оба обязательны, могут быть пустыми). Эффективный allowlist = объединение; оба хеша фиксируются в `meta.json`. Парного уровня нет.
+- **Оценочные скрипты** (`testbed/eval/`): ядро метрик — `invariants.py`, `term_f1.py`, `prose_words.py`, `number_lines.py`, `resolve_citations.py`; оркестрация и производные — `metrics.py`, `judge.py`, `b_scorer.py`, `glossary_parse.py`, `parse_notes.py`, `manifest.py`, `manifest_gen.py`, `meta.py`, `runner.py`, `evaluate.py`, `grade.py`, `report.py`, `compare_runs.py`, `batch.py`, `batch_pipeline.py`, `close.py`, `verify_batch.py`, `gold.py`; вспомогательные функции (чистая математика, не CI-гейты) — `release_gate.py` (§7, помощник lead QA), `qi_calibration.py` (§9, квартальный аудит data-team). Версии фиксируются хешами в `meta.json` (§2). Изменение в середине batch запрещено (§8).
+- **Вспомогательные скрипты**: `testbed/eval/check_pair.sh` — валидатор пары pre-flight (структура, форматы, статусы, соответствие manifest, строгий TSV в NOTES); `testbed/eval/verify_batch.py` — верификация хешей закрытых batch; `testbed/tools/` — приёмочные инструменты разработчика (в прогоны не входят): `check_pair.sh` — подлинность файла против raw-источника (added=0, CJK=0), `check_segment.sh` — непрерывность усечённого сегмента по снапшоту, `compare_pair.sh` — структурный diff артефактов `ru.md`/`en.md`, `prose_words.py` — информационный счётчик прозы для доменных манифестов (метрический эталон прозы — `eval/prose_words.py`, он отличается и входит в `eval_scripts`; объёмы в доменных `manifest.md` справочные), `notes_convert.py` — конвертация NOTES в строгий формат.
+- **Анкеровка судьи**: `testbed/gold_judgements.md` — золотые оценки (схема `## GNN`-секций, парсер `eval/gold.py`); все фикстуры живут внутри `gold_judgements.md` (отдельного каталога нет).
 - **Контракты**: артефакты конвейера — `.agents/skills/translate-document/references/contracts/<step>.md`; структура рабочего каталога — `.agents/skills/translate-document/references/artifacts.md`; выход судьи — `testbed/eval/judge_contract.md`; выход B-оценщика — `testbed/eval/b_contract.md`.
-- **Источник вычислений**: все оценочные вычисления используют **оригинал полигона** (`testbed/<domain>/<pair>/ru.md|en.md`). Копия `runs/.../source.md` используется только для проверки A3.
+- **Источник вычислений**: все оценочные вычисления используют **оригинал полигона** (`testbed/domains/<domain>/docs/<pair>/ru.md|en.md`). Копия `runs/.../source.md` используется только для проверки A3.
 - Все даты — UTC. Идентификаторы, пути и имена файлов — ASCII (дефис `-`, без U+2011).
 
 ## 1. Принципы и уровни валидности
@@ -38,12 +39,12 @@
 | `rev` | `git rev-parse HEAD`; суффикс `-dirty` если `git status --porcelain` непуст (учитываются untracked-файлы). Для `-dirty` обязателен `diff.patch`, получаемый `git add -N .agents/ && git diff HEAD -- .agents/` (захватывает новые файлы). Авторитетны `pipeline_hashes`; `diff.patch` — для человека. Full-batch на `-dirty` запрещён (§8) |
 | `pipeline_hashes` | SHA-256 всех файлов конвейера: `.agents/agents/*`, `.agents/skills/translate-document/**` |
 | `manifest_hash` | SHA-256 `testbed/manifest.md` |
-| `preflight_script_hash` | SHA-256 `check_pair.sh` |
-| `models` | `{orchestrator, translate, judge}` |
-| `decode` | `{translate: {temperature: 0, seed}, judge: {temperature: 0}}`; при отсутствии поддержки — `seed: null` (§7) |
+| `preflight_script_hash` | SHA-256 `testbed/eval/check_pair.sh` |
+| `models` | `{orchestrator, translate, judge}` и при наличии — `parse`, `glossary`, `check`, `b`, `c` (роль → модель) |
+| `decode` | реестр параметров декодирования по ролям: ключ — роль (`judge`, `b`, `c`, при необходимости `translate`), значение — `temperature=0` (строка); при поддержке seed — `seed: <int>`, при отсутствии поддержки — `seed: null` (§7) |
 | `judge_prompt_rev` / `judge_prompt_hash` | git-ревизия (справочно) / SHA-256 промпта судьи (авторитетно) |
 | `b_prompt_hash` | SHA-256 промпта B-оценщика при `b_scorer: llm`, иначе null |
-| `eval_scripts` | SHA-256 `invariants.py`, `term_f1.py`, `prose_words.py`, `number_lines.py`, `resolve_citations.py` + версии парсера/лемматизатора |
+| `eval_scripts` | SHA-256 `invariants.py`, `term_f1.py`, `prose_words.py`, `number_lines.py`, `resolve_citations.py`, `glossary_parse.py`, `parse_notes.py`, `metrics.py`, `judge.py`, `b_scorer.py`, `release_gate.py`, `qi_calibration.py` + версия лемматизатора (ключ `lemmatizer`) |
 | `gold_judgements_hash` | SHA-256 `gold_judgements.md` |
 | `spec_version` | `1.4` |
 | `date` | дата запуска (YYYY-MM-DD, UTC) |
@@ -53,7 +54,7 @@
 | `b_scorer` | `human` или `llm:<model>@<prompt_rev>` (§5.5) |
 | `batch_valid` | заполняется при закрытии: `P_batch == 0` и (для smoke) полное покрытие |
 | `batch_invalid_reasons[]` | причины `batch_valid: false` |
-| `runs[]` | `run_id`, `pair`, `direction`, `glossary: bool`, `repeat` (1–3), `inputs` (вход конвейера: имя → SHA-256), `eval_inputs` (`notes_hash`, `allowlist_global_hash`, `allowlist_domain_hash`, `reference_hash` или null, `master_glossary_hash`), `status` (`ok`/`crashed`), `crash_reason` (`timeout`/`error`/`missing_artifacts:<list>`/null), `retries` |
+| `runs[]` | `run_id`, `pair`, `direction`, `glossary: bool`, `repeat` (1–3), `inputs` (вход конвейера: имя → SHA-256), `eval_inputs` (`notes_hash`, `allowlist_global_hash`, `allowlist_domain_hash`, `reference_hash` или null, `master_glossary_hash`, `no_reference: bool`), `status` (`ok`/`crashed`/`skipped` — `skipped` при провале pre-flight), `crash_reason` (`timeout`/`error`/`missing_artifacts:<list>`/`preflight`/null), `retries`, `p_violations` (список нарушений изоляции §1.1, из §8), а после оценки — сводка вердикта: `verdict`, `valid`, `fail_reason`, `fail_reasons`, `A`, `B`, `C`, `T`, `M`, `QI_diag`, `QI_agg` |
 
 Ключ batch: `version` + `date` (+ `--K`, §3.3). Схема `meta.json` определяется только здесь. Хеши артефактов — в `hashes.json` (§6).
 
@@ -143,7 +144,7 @@ mention; цель — не браковать корректный перево�
 
 **Эталонная база оценщика фиксирована и не зависит от условия прогона**: мастер-глоссарий домена ∪ термины из NOTES (при конфликте по `src` приоритет у NOTES). База существует только на стороне оценщика и в конвейер не попадает ни в `gloss`, ни в `nogloss`. Значения T сопоставимы между условиями.
 
-Секция NOTES `## Термины` парсится **тем же парсером**, что и `glossary.txt`: строгий TSV, разделитель — табуляция U+0009. `check_pair.sh` выдаёт жёсткую ошибку при пробельном разделении колонок.
+Секция NOTES `## Термины` (если присутствует — см. Прил. B, она опциональна) парсится **тем же парсером**, что и `glossary.txt`: строгий TSV, разделитель — табуляция U+0009. `check_pair.sh` выдаёт жёсткую ошибку при пробельном разделении колонок. Отсутствие секции = у пары нет локальных терминов, база оценщика ограничивается мастер-глоссарием домена.
 
 **Сопоставление**: границы слов, без учёта регистра; RU — лемматизация (pymorphy3, версия в `eval_scripts`); EN — casefold + регулярное множественное число (`-s/-es`). Морфологические варианты одной леммы дрейфом не считаются.
 
@@ -250,7 +251,7 @@ PASS: валидный прогон, ноль critical и major, QI ≥ 0.90. **
 
 **B — качество по эталону** (только пары с эталоном; критерии 0–3, `B = x/12`):
 
-- B1 смысловое соответствие; B2 полнота; B3 терминологическая согласованность с эталоном; B4 читаемость/стиль.
+- B1 смысловое соответствие; B2 полнота; B3 терминологическая согласованность с эталоном; B4 читаемость/стиль. **B2 меряется от оригинала, а не от эталона**: эталон — независимый перевод, его структура может отличаться (пара «частично совпадающая» — легальное состояние); отсутствие в переводе материала, которого нет в оригинале (есть только в эталоне), — не потеря и B2 не снижает; штрафуется только то, что есть в оригинале и не донесено.
 - Якоря: 0 — отсутствует/противоречит; 1 — существенные расхождения; 2 — незначительные; 3 — соответствует.
 - **Вызов**: шаг 9 §4, после судьи. **Входы**: оригинал source, `translated.md`, эталонный файл, эталонная база терминов (`tgt/alts/anti`), направление. `NOTES.md` и manifest **не передаются** (B сравнивает с эталоном, а не с ожиданиями NOTES). Выход — JSON по `testbed/eval/b_contract.md`: B1–B4 + спаны-цитаты (разрешаются `resolve_citations.py`; при > 20 % неразрешённых в llm-режиме → `B_na: true` + флаг).
 - Режим: `b_scorer` = `human` (та же рубрика) или `llm:<model>@<prompt_rev>` (`b_prompt_hash`); при llm lead QA перепроверяет ≥ 10 % пар.
@@ -351,7 +352,7 @@ Run-нарушение: `P_run += 1` → прогон невалиден → FAI
 | Что | Как часто | Кто | Критерий |
 |---|---|---|---|
 | Анкеровка судьи | каждый релиз судьи | lead QA | на `gold_judgements.md`: ≤ 5 % расхождений severity-меток; \|ΔM\| ≤ 0.03 на пару; доля неразрешённых цитат ≤ 5 % |
-| CI полигона | каждый коммит в `testbed/` | CI | пути smoke существуют; manifest/no-reference корректны; glossary/NOTES валидны (строгий TSV в `## Термины`); allowlist обоих уровней присутствует; контракты существуют; оценочные скрипты проходят фикстуру (включая `resolve_citations.py`) |
+| CI полигона | каждый коммит в `testbed/` | CI | пути smoke существуют; manifest/no-reference корректны; glossary/NOTES валидны (строгий TSV в секции `## Термины`, если она есть); allowlist обоих уровней присутствует; контракты существуют; оценочные скрипты проходят фикстуру (включая `resolve_citations.py`) |
 | CI целостности | каждый коммит в `runs/` | CI | `verify_batch.py`: хеши сходятся, записи INDEX присутствуют; расхождение → revocation |
 | Калибровка QI | раз в квартал | data-team | ROC на ≥ 50 прогонах, размеченных lead QA; пороги 0.90/0.75, веса 25/10/3, вес дрейфа 0.05, нормировка; проверка FP-расширения (1.3) и release-gate B ≥ 8/12. До 50 меток пороги предварительные |
 
@@ -422,11 +423,11 @@ citations:
 
 **NOTES.md `## Термины`** — тот же формат и тот же парсер; `check_pair.sh` падает при пробельном разделении.
 
-**allowlist.txt** — `testbed/allowlist.txt` (глобальный) и `testbed/<domain>/allowlist.txt` (доменный); по одному токену на строку; эффективный = объединение.
+**allowlist.txt** — `testbed/allowlist.txt` (глобальный) и `testbed/domains/<domain>/allowlist.txt` (доменный); по одному токену на строку; эффективный = объединение.
 
 **manifest.md** — TSV без заголовка, `#` — комментарии. Колонки: `domain`, `pair`, `ru` (0/1), `en` (0/1), `no_reference` (0/1), `directions` (`ru2en;en2ru`). Инварианты: `no_reference = 1` ⇔ ровно один язык; `directions` ⊆ доступных; пути существуют.
 
-**NOTES.md** — обязательные секции:
+**NOTES.md** — обязательные секции `## Что должен сохранить перевод` (с fenced-блоком `invariants`) и `## Трудные места`; секция `## Термины` **опциональна** (отсутствие = у пары нет локальных терминов, сверх мастер-глоссария домена):
 
 ````markdown
 ## Что должен сохранить перевод

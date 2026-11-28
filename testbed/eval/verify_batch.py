@@ -227,7 +227,6 @@ def append_index(runs_root: Path | str, row: str) -> None:
 
     if not idx_path.is_file():
         lines.extend(_index_header_lines())
-        lines.append("")
 
     lines.append(row)
     lines.append("")

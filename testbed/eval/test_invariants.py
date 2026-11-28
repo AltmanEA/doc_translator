@@ -790,3 +790,87 @@ class TestModuleInit:
         assert "violations" in result
         assert result["I"] in (0, 1)
         assert isinstance(result["violations"], list)
+
+
+# ===================================================================
+# 28. extract_invariants – indented-код и HTML <pre> (побайтовый гейт I)
+# ===================================================================
+
+class TestExtractIndentedPre:
+    """§5.1: indented-код (4 пробела/таб) и <pre> — побайтовые инварианты."""
+
+    def test_indented_extracted(self):
+        src = "Prose line.\n\n    code_line_one()\n    code_line_two()\n\nMore prose."
+        inv = extract_invariants(src)
+        assert "indented" in inv
+        assert any("code_line_one()" in b and "code_line_two()" in b
+                   for b in inv["indented"]), inv["indented"]
+
+    def test_tab_indented_extracted(self):
+        src = "Text.\n\ttabbed_code(x)\n\nAfter."
+        inv = extract_invariants(src)
+        assert any("tabbed_code(x)" in b for b in inv["indented"]), inv["indented"]
+
+    def test_blank_lines_not_a_block(self):
+        """Полностью пробельные строки не образуют indented-инвариант."""
+        src = "Text.\n    \n    \nMore."
+        inv = extract_invariants(src)
+        assert inv["indented"] == [], inv["indented"]
+
+    def test_pre_extracted(self):
+        src = "Before\n<pre>\nraw content here\n</pre>\nAfter"
+        inv = extract_invariants(src)
+        assert "pre" in inv
+        assert any("raw content here" in b for b in inv["pre"]), inv["pre"]
+
+    def test_pre_case_insensitive(self):
+        src = "x <PRE>KEEP ME</PRE> y"
+        inv = extract_invariants(src)
+        assert any("KEEP ME" in b for b in inv["pre"]), inv["pre"]
+
+
+class TestCheckIndentedPreMutation:
+    """Порча indented-кода / <pre> в переводе → нарушение гейта I."""
+
+    def test_indented_modified(self):
+        src = "Prose.\n\n    original_code()\n\nEnd."
+        trans = "Проза.\n\n    изменённый_код()\n\nКонец."
+        res = check(src, trans)
+        assert res["I"] == 0
+        cats = [v["category"] for v in res["violations"]]
+        assert "indented" in cats, res["violations"]
+
+    def test_indented_removed(self):
+        src = "Prose.\n\n    keep_this_block()\n\nEnd."
+        trans = "Проза.\n\nКонец."  # блок удалён
+        res = check(src, trans)
+        assert res["I"] == 0
+        cats = [v["category"] for v in res["violations"]]
+        assert "indented" in cats, res["violations"]
+
+    def test_indented_preserved_passes(self):
+        src = "Prose intro.\n\n    keep_this_block()\n\nEnd."
+        trans = "Вступительная проза.\n\n    keep_this_block()\n\nКонец."
+        res = check(src, trans)
+        assert res["I"] == 1, res["violations"]
+
+    def test_pre_modified(self):
+        src = "Before\n<pre>\nexact content\n</pre>\nAfter"
+        trans = "До\n<pre>\nизменённый контент\n</pre>\nПосле"
+        res = check(src, trans)
+        assert res["I"] == 0
+        cats = [v["category"] for v in res["violations"]]
+        assert "pre" in cats, res["violations"]
+
+    def test_pre_preserved_passes(self):
+        src = "Before\n<pre>\nexact content\n</pre>\nAfter"
+        trans = "До\n<pre>\nexact content\n</pre>\nПосле"
+        res = check(src, trans)
+        assert res["I"] == 1, res["violations"]
+
+    def test_fenced_not_double_counted_as_indented(self):
+        """Содержимое fenced-блока не дублируется как indented-инвариант."""
+        src = "```\n    print(1)\n```"
+        inv = extract_invariants(src)
+        # indented не должен содержать строку print из фенса
+        assert not any("print(1)" in b for b in inv["indented"]), inv["indented"]
