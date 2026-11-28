@@ -1,0 +1,99 @@
+{
+  "version": "v-current-ae434d8",
+  "rev": "ae434d86116579715213bf0c765dd9a9adf738a7-dirty",
+  "pipeline_hashes": {
+    ".agents/agents/check.md": "aeeca74da459ba08ccf7fdea49f09c0d65dab959147f4d76d9910812060af1bf",
+    ".agents/agents/glossary.md": "49ec8f15382ca6f1b10bc12d151941541abedcd1f3e4ffa0bfc18138bd388095",
+    ".agents/agents/parse.md": "e8044be0c64adebd676e4b5f5eba69c010f35e49bbb31bba4fc3ac5121987cbf",
+    ".agents/agents/translate.md": "f762b760d3525a585ae40df9b2c59b8aa1a213a426e17b5ba9bd9a7b5b662319",
+    ".agents/skills/translate-document/SKILL.md": "ee56ca29741a9cf39b4ee5e7d75b40e961a3e317ee9dcc32f4524373f8d814e7",
+    ".agents/skills/translate-document/references/artifacts.md": "4c68a2cc3646b4135b6e95af12169255d54ae995c51f1352199ecc672ebbd8c1",
+    ".agents/skills/translate-document/references/contracts/_index.md": "7216fe229866fdf134a9ac4d34fdce6830e42ca0dde9893828643b68954dbd59",
+    ".agents/skills/translate-document/references/contracts/check.md": "db72cc9d9cb7efc489e26c5caff203401d88892367570bc2a382a157153243e2",
+    ".agents/skills/translate-document/references/contracts/glossary.md": "4d488570c5da5c2a55383cc2dc0d006774cc03d55f6467990777dbc06c435f19",
+    ".agents/skills/translate-document/references/contracts/parse.md": "daf8c7e4de41235c3a0dc768a464785ff53cc8eac8329a4831c142d9400e1525",
+    ".agents/skills/translate-document/references/contracts/translate.md": "93ddc8e9f646a20b2c9c0a244855330c6ba8b3ffd2a467a6faafd5b675b84ef4",
+    ".agents/skills/translate-document/tools/check_helper.py": "af96bbe0bb1bd18189cf40a2330bf29d883d0ad6fbe06c957ff1529bb758c5da",
+    ".agents/skills/translate-document/tools/test_check_helper.py": "b8063f7d815abde9b8a7e42b5b317a38d78b1df64c70eb003aa19735932e39ae"
+  },
+  "manifest_hash": "4cba7bd54c5a091572f9e412827c9bb0fc4d98baad54a0e6731ffef8e4bb6dd3",
+  "preflight_script_hash": "0c39cd3f496643d79cc1348e89fac0545fc850a9b9b7ebc7a792153c83611d04",
+  "models": {
+    "orchestrator": "neuraldeep/qwen3.8-flash-next-ru",
+    "parse": "neuraldeep_xl/qwen3.6-unlim-xl",
+    "glossary": "neuraldeep_xl/qwen3.6-unlim-xl",
+    "translate": "neuraldeep_xl/qwen3.6-unlim-xl",
+    "check": "neuraldeep_xl/qwen3.6-unlim-xl",
+    "judge": "neuraldeep/qwen3.8-flash-next-ru",
+    "b": "neuraldeep/qwen3.8-flash-next-ru",
+    "c": "neuraldeep/qwen3.8-flash-next-ru"
+  },
+  "decode": {
+    "judge": "temperature=0",
+    "b": "temperature=0",
+    "c": "temperature=0"
+  },
+  "judge_prompt_rev": "judge-prompt-1.0",
+  "judge_prompt_hash": "935481bd2a3b0b4ced62c19462b1e3912cbbebe9bf4470fc409e97e80a3360b2",
+  "b_prompt_hash": "d3fd02d077d0f3cf43170a48da2c54a9eed7d99b810959e4153abde04f5819b5",
+  "eval_scripts": {
+    "lemmatizer": "2.0.6",
+    "testbed/eval/b_scorer.py": "998f9ef54f662515bce0dc6499df22b752259725acf760a78cfd277e5a5c1338",
+    "testbed/eval/glossary_parse.py": "5b3a4d8a100f96a4fb716d97d12d13114448949de40fdc85669f1f58a810b89a",
+    "testbed/eval/invariants.py": "e12267f6108ca50c2b7817ce0e365dc60e9300436a3fbd1f586a0985adde9a04",
+    "testbed/eval/judge.py": "97ec0ef8ebaa0ae1719fedf07b02612c66315b76ba3df8617c33a69eea0d201f",
+    "testbed/eval/metrics.py": "e43712ccecfd8c419b1cf65cf0132d0f16115028d7679ec4c3180529cbbaa961",
+    "testbed/eval/number_lines.py": "d0fa170925d3283c3e4979039a351dfbac84b0aa01afd28858d62655ce534e44",
+    "testbed/eval/parse_notes.py": "993fa60c61144d0ebeb81e46b3072d7a3f0c89ec660f994b0709b634f638e07d",
+    "testbed/eval/prose_words.py": "d81ed24d9c0808c12a26d8e5ed4b013ecf3702ee97b6941c998e9d66ae6144cb",
+    "testbed/eval/resolve_citations.py": "3ca060a1749b82b479d12fe35f6ea386df37cfcc11b6f6d1761eda8a518b6a75",
+    "testbed/eval/term_f1.py": "95c7866cfa6c4db7e020e5c065f99af1fab8fc5464509b3007e21ac5e99d6bc5"
+  },
+  "gold_judgements_hash": "706a825b6a67fa3e0a26049cd7b78cdb22fcc788aaade65a7a6f932e381808ba",
+  "spec_version": "1.4",
+  "date": "2026-11-28",
+  "batch_type": "targeted",
+  "timeout_min": 30,
+  "retries_max": 1,
+  "b_scorer": "llm",
+  "batch_valid": true,
+  "batch_invalid_reasons": [],
+  "runs": [
+    {
+      "run_id": "programming/05-objects--ru2en--gloss",
+      "pair": "programming/05-objects",
+      "direction": "ru2en",
+      "glossary": true,
+      "repeat": 1,
+      "inputs": {
+        "source.md": "36d1595d3416706598824df9d9c004c84a6e592e6ad2c5e359bf5e5a0f322694",
+        "glossary.txt": "8da05a16c1650abd7290fd0c866d436d29da02adbc24416aac64743eb317811c"
+      },
+      "eval_inputs": {
+        "notes_hash": "f93860f63a838301dba0bcc1ce816e58985fa447eda1d1cba5367e5e929c50e4",
+        "allowlist_global_hash": "8fc3e79c1ec5e723f596c94d642c07095bb39b7f34ad757790350d88adcb2d55",
+        "allowlist_domain_hash": "076502be9279bc51bfed2745a075a227322ddce2cbf0f05abd19ebae662ca0c6",
+        "reference_hash": "18845c402c42ce0d2571b0b651ea6a673b0b72e0a1372a892952cd46d2165b56",
+        "master_glossary_hash": "8da05a16c1650abd7290fd0c866d436d29da02adbc24416aac64743eb317811c",
+        "no_reference": false
+      },
+      "status": "ok",
+      "crash_reason": null,
+      "retries": 0,
+      "p_violations": [],
+      "verdict": "FAIL",
+      "valid": false,
+      "fail_reason": "invariants",
+      "fail_reasons": [
+        "invariants"
+      ],
+      "A": "4/6",
+      "B": "12/12",
+      "C": "6/7",
+      "T": 0.6896551724137931,
+      "M": 0.94,
+      "QI_diag": 0.0,
+      "QI_agg": 0.0
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "files": {
+    "compare.md": "afd9b05afef606b00df56c101ab067aeb12cfcf55e425c095212c9cea8f7de7b",
+    "diff.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "meta.json": "25a3f44c57202b052fadd373958995a16c5b95cd16067fbec585e92047ca7ff8",
+    "programming/05-objects--ru2en--gloss/check-report.md": "85acabea6d66ccac0383bf32c6fa167ee47afc43ef8acf71ca19cd0a7ae8eb0d",
+    "programming/05-objects--ru2en--gloss/classified.md": "0b6a2a300d2939d0be5196c494ae24f3c22161d9d6900f1b80a1cc91b7c5185e",
+    "programming/05-objects--ru2en--gloss/decisions.md": "b939086a85b89efd1b49bcb4799d2b6ab7d0ffa7c8e30dfc40a021c380645c95",
+    "programming/05-objects--ru2en--gloss/glossary.txt": "8da05a16c1650abd7290fd0c866d436d29da02adbc24416aac64743eb317811c",
+    "programming/05-objects--ru2en--gloss/grade.md": "4911a95a257e5f3f3295cd1200837c0e5f1545b8dd9b6d63e2255741b54c0896",
+    "programming/05-objects--ru2en--gloss/resume/translate.md": "05a88fe940d72ae6cb4b3255c8cd83840ca31f809fe9ef316a53697973af780e",
+    "programming/05-objects--ru2en--gloss/source.md": "36d1595d3416706598824df9d9c004c84a6e592e6ad2c5e359bf5e5a0f322694",
+    "programming/05-objects--ru2en--gloss/translated.md": "c423716c8caf2a1a613d8d59a7c241f7aef16e0d1405c0f999142bcca856d5ee",
+    "summary.md": "18b5814c035e8f1df841a09fa6e058ed9f18651418cf4ad0439719eb1c5d2375"
+  }
+}
